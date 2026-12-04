@@ -172,8 +172,18 @@ impl PostureEngine {
         Self::default()
     }
 
+    /// Start from Statistics kept on disk.
+    pub fn with_statistics(stats: Statistics) -> Self {
+        Self { stats, ..Self::default() }
+    }
+
     pub fn statistics(&self) -> &Statistics {
         &self.stats
+    }
+
+    /// Whether a session is in progress (Connected).
+    pub fn active(&self) -> bool {
+        self.active
     }
 
     /// A Connection was made: start a fresh view of the Device.

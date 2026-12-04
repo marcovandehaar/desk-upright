@@ -51,6 +51,20 @@ impl Statistics {
         }
     }
 
+    /// The seven days ending with `today`, oldest first.
+    pub fn week(&self, today: NaiveDate) -> Vec<DayRecord> {
+        (0..7u64).rev().map(|back| self.day(today - chrono::Days::new(back))).collect()
+    }
+
+    pub fn from_records(records: Vec<DayRecord>) -> Self {
+        Self { days: records.into_iter().map(|r| (r.date, r)).collect() }
+    }
+
+    /// Every day on record, oldest first.
+    pub fn records(&self) -> Vec<DayRecord> {
+        self.days.values().copied().collect()
+    }
+
     pub fn add_buzz(&mut self, date: NaiveDate) {
         self.record(date).buzzes += 1;
     }

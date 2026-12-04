@@ -7,4 +7,8 @@ pub mod device;
 pub mod posture;
 pub mod protocol;
 pub mod replay;
+pub mod runtime;
+pub mod sim;
 pub mod statistics;
+pub mod store;
+pub mod view;
