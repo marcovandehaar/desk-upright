@@ -18,4 +18,4 @@
 
 **Statistics** — time spent Upright vs Slouching per day, kept by the Desktop client. Hidden until asked for.
 
-**Disconnect** — a deliberate release of the Connection by the user, so another client (typically the phone app) can take the Device. Distinct from a **dropped connection**, which the user did not ask for.
+**Disconnect** — a deliberate release of the Connection by the user, so another client (typically the phone app) can take the Device. The Desktop client keeps running after a Disconnect and does not reconnect by itself. Distinct from a **dropped connection**, which the user did not ask for; after a dropped connection the Desktop client keeps running and tries to reconnect.
