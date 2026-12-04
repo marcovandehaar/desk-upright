@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- PROTOTYPE — throwaway puck for wayfinder ticket #11. ?m=A|B|C selects the rendering approach. -->
+<html lang="en" data-mode="upright">
+<head>
+<meta charset="utf-8">
+<style>
+:root{--up:#07CB79;--sl:#F16658;--off:#8E8E93;--pc:var(--up);--lean:.2;--thr:1;--ringc:var(--up);--tilt:0deg;--ease:cubic-bezier(.2,.8,.2,1)}
+[data-mode=slouching]{--pc:var(--sl)}
+[data-mode=off]{--pc:var(--off)}
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;font-family:"Segoe UI Variable Text","Segoe UI",sans-serif;user-select:none;cursor:default;-webkit-font-smoothing:antialiased}
+.puck{position:absolute;top:0;right:0;width:56px;height:56px;border-radius:28px;background:#fff;display:flex;flex-direction:row-reverse;align-items:center;overflow:hidden}
+body[data-m=A] .puck{top:12px;right:12px;box-shadow:0 6px 18px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.05);transition:width .34s var(--ease)}
+body[data-m=A].hover .puck{width:206px}
+body[data-m=B] .puck,body[data-m=C] .puck{width:100%;height:100%;border-radius:0}
+.disc{position:relative;width:44px;height:44px;margin:6px;border-radius:50%;background:var(--pc);flex:none;display:grid;place-items:center;color:#fff;transition:background-color .5s var(--ease)}
+[data-mode=off] .disc{background:transparent;color:var(--off);box-shadow:inset 0 0 0 2px #d1d1d6}
+.ring{position:absolute;inset:-6px;width:56px;height:56px;transform:rotate(-90deg);overflow:visible;pointer-events:none}
+.ring circle{fill:none;stroke-width:3}
+.ring .arc{stroke:var(--ringc);stroke-linecap:round;stroke-dasharray:calc(var(--lean) * 100) 100;transition:stroke-dasharray .3s var(--ease),stroke .3s}
+.ring .thr{stroke:#aeaeb2;stroke-dasharray:1.2 98.8;stroke-dashoffset:-99.4}
+[data-mode=off] .ring{display:none}
+.fig{display:block;overflow:visible}
+.fig .tilt{transform-origin:8.5px 15px;transform:rotate(var(--tilt));transition:transform .3s var(--ease)}
+.fig circle{fill:currentColor}
+.fig path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.lab{white-space:nowrap;opacity:0;transition:opacity .18s;padding-left:16px;display:grid;line-height:1.25;flex:none}
+body.hover .lab{opacity:1;transition:opacity .25s .1s}
+.lab b{font-size:14px;font-weight:600;color:#1d1d1f}
+.lab span{font-size:12px;color:#6e6e73;font-feature-settings:"tnum"}
+</style>
+</head>
+<body>
+<div class="puck">
+  <div class="disc">
+    <svg class="fig" width="26" height="26" viewBox="0 0 24 24"><g class="tilt"><circle cx="8.5" cy="4.2" r="2.6"/><path d="M8.5 8.4 V15"/></g><path d="M8.5 15 H15.5 V20.5"/></svg>
+    <svg class="ring" viewBox="0 0 56 56"><circle class="arc" cx="28" cy="28" r="26.5" pathLength="100"/><circle class="thr" cx="28" cy="28" r="26.5" pathLength="100"/></svg>
+  </div>
+  <div class="lab"><b id="t">Upright</b><span id="d">For 12 min</span></div>
+</div>
+<script>
+const T = window.__TAURI__;
+const m = new URLSearchParams(location.search).get('m');
+document.body.dataset.m = m;
+const win = T.window.getCurrentWindow();
+const root = document.documentElement;
+T.event.listen('state', e => {
+  const s = e.payload;
+  root.dataset.mode = s.mode;
+  root.style.setProperty('--lean', s.lean);
+  root.style.setProperty('--ringc', s.raw ? 'var(--sl)' : 'var(--up)');
+  root.style.setProperty('--tilt', s.tilt + 'deg');
+  document.getElementById('t').textContent = s.title;
+  document.getElementById('d').textContent = s.detail;
+});
+const setHover = h => document.body.classList.toggle('hover', h);
+let down = null;
+if (m === 'A') {
+  T.event.listen('hover', e => setHover(e.payload));
+} else {
+  document.body.addEventListener('mouseenter', () => { setHover(true); T.core.invoke('expand', { expanded: true }); });
+  document.body.addEventListener('mouseleave', () => { setHover(false); T.core.invoke('expand', { expanded: false }); });
+}
+document.addEventListener('mousedown', e => { if (e.button === 0) down = { x: e.screenX, y: e.screenY }; });
+document.addEventListener('mousemove', e => { if (down && Math.hypot(e.screenX - down.x, e.screenY - down.y) > 3) { down = null; win.startDragging(); } });
+document.addEventListener('mouseup', e => { if (down) { down = null; T.core.invoke('flyout', { effect: 'mica' }); } });
+</script>
+</body>
+</html>

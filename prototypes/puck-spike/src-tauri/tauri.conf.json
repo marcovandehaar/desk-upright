@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "puck-spike",
+  "version": "0.0.0",
+  "identifier": "dev.deskupright.puckspike",
+  "build": { "frontendDist": "../ui" },
+  "app": {
+    "withGlobalTauri": true,
+    "security": { "csp": null },
+    "windows": [
+      { "label": "main", "title": "Puck spike (controls)", "url": "index.html", "width": 440, "height": 520, "x": 60, "y": 60 },
+      { "label": "pa", "url": "puck.html?m=A", "width": 240, "height": 80, "transparent": true, "decorations": false, "shadow": false,
+        "alwaysOnTop": true, "skipTaskbar": true, "focus": false, "resizable": false, "visible": false },
+      { "label": "pb", "url": "puck.html?m=B", "width": 56, "height": 56, "decorations": false, "shadow": false,
+        "alwaysOnTop": true, "skipTaskbar": true, "focus": false, "resizable": false, "visible": false },
+      { "label": "pc", "url": "puck.html?m=C", "width": 56, "height": 56, "decorations": false, "shadow": true,
+        "alwaysOnTop": true, "skipTaskbar": true, "focus": false, "resizable": false, "visible": false },
+      { "label": "fly", "url": "flyout.html", "width": 360, "height": 420, "transparent": true, "decorations": false, "shadow": true,
+        "alwaysOnTop": true, "skipTaskbar": true, "resizable": false, "visible": false,
+        "windowEffects": { "effects": ["mica"] } }
+    ]
+  },
+  "bundle": { "active": false, "icon": ["icons/icon.ico", "icons/icon.png"] }
+}

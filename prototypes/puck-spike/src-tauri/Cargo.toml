@@ -1,0 +1,17 @@
+# PROTOTYPE — throwaway spike for wayfinder ticket #11 ("How do we render the round puck on Windows with Tauri?").
+# Never merged. Run from this folder: cargo run
+[package]
+name = "puck-spike"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+raw-window-handle = "0.6"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
