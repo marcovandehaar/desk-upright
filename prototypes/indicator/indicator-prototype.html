@@ -1,0 +1,618 @@
+<!doctype html>
+<!--
+  PROTOTYPE — throwaway. Answers: "What do the Indicator and panel look like?" (wayfinder ticket #5)
+  Three structurally different variants on a fake Windows 11 desktop, switchable via ?variant=A|B|C
+  (bottom bar or ← / → keys). The dark "Simulator" box drives every state; it is not part of the design.
+  Open by double-clicking this file. No build, no persistence.
+-->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE · Upright GO 2 indicator</title>
+<style>
+:root{
+  --up:#07CB79; --sl:#F16658; --sl-deep:#D22525; --chg:#F0A133; --off:#8E8E93; --blue:#0A7CFF;
+  --font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",Inter,system-ui,sans-serif;
+  --font-d:"Segoe UI Variable Display","Segoe UI Variable","Segoe UI",Inter,system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.32,.64,1);
+  --pc:var(--off);
+}
+[data-theme=light]{
+  --mat:rgba(246,246,248,.80); --ink:#1D1D1F; --ink2:#6E6E73; --ink3:#AEAEB2;
+  --sep:rgba(60,60,67,.13); --fill:rgba(118,118,128,.12); --card:#fff;
+  --shadow:0 24px 60px rgba(20,24,40,.20),0 2px 8px rgba(20,24,40,.08);
+  --danger:#D22525;
+  --wall:radial-gradient(120% 90% at 70% 10%,#e8eef7 0%,#cdd8e6 55%,#b9c6d8 100%);
+  --win:#fbfbfc; --win-line:#e9e9ee; --win-text:#d9dce3;
+}
+[data-theme=dark]{
+  --mat:rgba(38,38,42,.80); --ink:#F5F5F7; --ink2:#A1A1A6; --ink3:#636366;
+  --sep:rgba(255,255,255,.09); --fill:rgba(120,120,128,.24); --card:rgba(255,255,255,.06);
+  --shadow:0 24px 60px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35);
+  --danger:#FF6B5E;
+  --wall:radial-gradient(120% 90% at 70% 10%,#26303f 0%,#161c26 60%,#0e131a 100%);
+  --win:#1f1f22; --win-line:#2c2c30; --win-text:#38383d;
+}
+[data-mode=upright]{--pc:var(--up)}
+[data-mode=slouching]{--pc:var(--sl)}
+[data-mode=charging]{--pc:var(--chg)}
+[data-mode=calib]{--pc:var(--blue)}
+
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:var(--font);color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum"}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* ---------- fake desktop (context only) ---------- */
+#desktop{position:fixed;inset:0;background:var(--wall)}
+.appwin{position:absolute;inset:24px 24px 72px 24px;background:var(--win);border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.18);overflow:hidden;display:grid;grid-template-rows:34px 1fr}
+.appwin .bar{display:flex;align-items:center;padding:0 12px;font-size:12px;color:var(--ink2);border-bottom:1px solid var(--win-line)}
+.appwin .bar .caps{margin-left:auto;display:flex;gap:22px;color:var(--ink3);font-size:14px}
+.appwin .body{display:grid;grid-template-columns:220px 1fr}
+.appwin .side{border-right:1px solid var(--win-line);padding:18px 14px;display:grid;gap:10px;align-content:start}
+.appwin .side i,.appwin .doc i{display:block;height:9px;border-radius:5px;background:var(--win-text)}
+.appwin .doc{padding:34px 48px;display:grid;gap:13px;align-content:start;max-width:860px}
+#taskbar{position:absolute;left:0;right:0;bottom:0;height:48px;background:var(--mat);backdrop-filter:blur(30px) saturate(1.6);border-top:1px solid var(--sep);display:flex;align-items:center;justify-content:center}
+#taskbar .apps{display:flex;gap:6px}
+#taskbar .apps span{width:36px;height:36px;border-radius:6px;display:grid;place-items:center}
+#taskbar .apps span i{width:22px;height:22px;border-radius:5px;background:var(--ink3);opacity:.55}
+#taskbar .apps span:first-child i{background:var(--blue);opacity:.9}
+.tray{position:absolute;right:8px;top:0;bottom:0;display:flex;align-items:center;gap:2px;font-size:12px;color:var(--ink)}
+.tray .ti{height:36px;min-width:30px;padding:0 6px;border-radius:6px;display:grid;place-items:center;color:var(--ink2)}
+.tray .ti:hover{background:var(--fill)}
+.tray .clock{text-align:right;line-height:1.25;padding:0 8px;font-size:12px;color:var(--ink)}
+.tray-dot{width:14px;height:14px;border-radius:50%;background:var(--pc);transition:background-color .5s var(--ease),box-shadow .5s var(--ease)}
+[data-mode=off] .tray-dot{background:transparent;box-shadow:inset 0 0 0 2px var(--off)}
+[data-mode=uncal] .tray-dot{background:transparent;box-shadow:inset 0 0 0 2px var(--ink2);outline:2px dotted transparent}
+[data-mode=pending] .tray-dot{animation:breathe 1.4s ease-in-out infinite}
+.traymenu{position:absolute;right:120px;bottom:54px;min-width:230px;padding:5px;border-radius:8px;background:var(--mat);backdrop-filter:blur(30px) saturate(1.6);box-shadow:var(--shadow);border:1px solid var(--sep);font-size:13px;display:none;z-index:40}
+[data-traymenu=open] .traymenu{display:block}
+.traymenu button{display:flex;width:100%;padding:8px 12px;border-radius:5px;text-align:left}
+.traymenu button:hover{background:var(--fill)}
+.traymenu hr{border:0;border-top:1px solid var(--sep);margin:4px 6px}
+
+/* ---------- shared atoms ---------- */
+.fig{display:block;overflow:visible}
+.fig .tilt{transform-origin:8.5px 15px;transform:rotate(var(--tilt,0deg));transition:transform .35s var(--ease)}
+.fig circle{fill:currentColor}
+.fig path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+.t-title{font-family:var(--font-d);font-size:20px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.t-sub{font-size:13px;color:var(--ink2);line-height:1.35}
+.posture-text{color:var(--ink)}
+[data-mode=upright] .tint,[data-mode=slouching] .tint,[data-mode=charging] .tint{color:var(--pc);transition:color .5s var(--ease)}
+
+.battery{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
+.batt{width:22px;height:11px;border-radius:3px;box-shadow:inset 0 0 0 1.2px var(--ink3);padding:2px;position:relative}
+.batt::after{content:"";position:absolute;right:-3px;top:3.5px;width:1.6px;height:4px;border-radius:1px;background:var(--ink3)}
+.batt i{display:block;height:100%;width:var(--batt,70%);border-radius:1.5px;background:var(--ink2);transition:width .4s}
+[data-charging=on] .batt i{background:var(--chg)}
+[data-conn=disconnected] .battery,[data-conn=notfound] .battery,[data-conn=connecting] .battery,[data-conn=reconnecting] .battery{visibility:hidden}
+
+.switch{width:42px;height:26px;border-radius:13px;background:var(--fill);position:relative;flex:none;transition:background-color .25s var(--ease)}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.18);transition:transform .3s var(--spring)}
+[data-vib=on] .switch{background:var(--blue)}
+[data-vib=on] .switch::after{transform:translateX(16px)}
+
+.seg{position:relative;display:grid;grid-template-columns:repeat(4,1fr);background:var(--fill);border-radius:9px;padding:2px;font-size:13px;transition:opacity .25s}
+.seg button{position:relative;z-index:1;height:28px;border-radius:7px;color:var(--ink2);transition:color .2s}
+.seg .thumb{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/4);border-radius:7px;background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12);transform:translateX(calc(100% * var(--seg-i,1)));transition:transform .3s var(--spring)}
+[data-theme=dark] .seg .thumb{background:#636366}
+.seg button[aria-pressed=true]{color:var(--ink);font-weight:600}
+[data-vib=off] .seg{opacity:.38;pointer-events:none}
+
+.calib{position:relative;overflow:hidden;width:100%;height:44px;border-radius:12px;background:var(--fill);font-weight:600;font-size:15px;color:var(--ink);transition:background-color .3s,color .3s}
+.calib .lbl{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px}
+.calib .bar{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:rgba(10,124,255,.16)}
+[data-calibrated=no] .calib{background:var(--blue);color:#fff}
+[data-calib=countdown] .calib,[data-calib=calibrating] .calib{background:var(--fill);color:var(--blue)}
+[data-calib=calibrating] .calib .bar{transform:scaleX(1);transition:transform 1.2s linear}
+[data-calib=done] .calib{background:rgba(7,203,121,.14);color:#05A866}
+.calib .n{display:inline-block;min-width:1ch}
+.pop{animation:pop .45s var(--spring)}
+.calib-hint{font-size:12px;color:var(--ink2);margin-top:8px;line-height:1.35}
+
+.btn{height:36px;padding:0 16px;border-radius:10px;font-weight:600;font-size:14px}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.quiet{color:var(--ink2);font-weight:500}
+.btn.quiet:hover{color:var(--ink)}
+.btn.danger{color:var(--danger);font-weight:500}
+
+/* when-states: which blocks show for which connection state */
+.only-off,.only-pending,.only-live{display:none}
+[data-conn=disconnected] .only-off,[data-conn=notfound] .only-off{display:block}
+[data-conn=connecting] .only-pending,[data-conn=reconnecting] .only-pending{display:block}
+[data-conn=connected] .only-live{display:block}
+.connhero{text-align:center;padding:8px 6px 4px}
+.connhero .t-sub{margin:4px auto 14px;max-width:30ch}
+.spinner{width:22px;height:22px;margin:4px auto 10px;border-radius:50%;border:2.5px solid var(--fill);border-top-color:var(--ink2);animation:spin .9s linear infinite}
+
+/* stats */
+.stats .lead{font-size:15px;line-height:1.4;margin-bottom:12px}
+.stats .lead b{font-weight:600}
+.ratio{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--fill);gap:2px}
+.ratio i{display:block;height:100%;transition:flex-grow .6s var(--ease)}
+.ratio .u{background:var(--up);flex-grow:var(--upf,.8)}
+.ratio .s{background:var(--sl);flex-grow:var(--slf,.2)}
+.legend{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend b{color:var(--ink);font-weight:600}
+.legend i{width:7px;height:7px;border-radius:50%}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:20px;align-items:end;height:84px}
+.wk{display:grid;grid-template-rows:1fr auto;height:100%;gap:6px;text-align:center;font-size:11px;color:var(--ink3)}
+.wk .col{display:flex;flex-direction:column-reverse;justify-content:flex-start;gap:2px;align-self:end;height:100%;width:10px;justify-self:center}
+.wk .col i{display:block;border-radius:5px;transition:height .6s var(--ease)}
+.wk .col .u{background:var(--up)} .wk .col .s{background:var(--sl)}
+.wk.today{color:var(--ink);font-weight:600}
+.wk.empty .col::after{content:"";display:block;height:3px;border-radius:2px;background:var(--fill)}
+
+/* ======================= VARIANT A: puck + tray flyout ======================= */
+.vA .puck{position:absolute;top:64px;right:36px;height:56px;min-width:56px;border-radius:28px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.16),0 0 0 1px rgba(0,0,0,.04);display:flex;align-items:center;flex-direction:row-reverse;padding:4px;cursor:grab;touch-action:none;z-index:20;transition:box-shadow .3s}
+[data-theme=dark] .vA .puck{background:#2a2a2e;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06)}
+.vA .puck .disc{width:44px;height:44px;margin:2px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--pc);color:#fff;transition:background-color .5s var(--ease),box-shadow .5s}
+[data-mode=off] .vA .puck .disc{background:transparent;color:var(--off);box-shadow:inset 0 0 0 2px var(--fill)}
+[data-mode=uncal] .vA .puck .disc{background:transparent;color:var(--ink2);box-shadow:inset 0 0 0 2px var(--ink3)}
+[data-mode=pending] .vA .puck .disc{background:transparent;color:var(--off);box-shadow:inset 0 0 0 2px var(--fill)}
+[data-mode=pending] .vA .puck .disc::before{content:"";position:absolute;width:48px;height:48px;border-radius:50%;border:2px solid transparent;border-top-color:var(--off);animation:spin 1s linear infinite}
+.vA .puck .lab{overflow:hidden;max-width:0;white-space:nowrap;opacity:0;padding:0;transition:max-width .4s var(--ease),opacity .25s,padding .4s var(--ease);display:grid;line-height:1.25}
+.vA .puck:hover .lab,[data-buzz=on] .vA .puck .lab{max-width:220px;opacity:1;padding:0 12px 0 14px}
+.vA .puck .lab b{font-size:14px;font-weight:600}
+.vA .puck .lab span{font-size:12px;color:var(--ink2)}
+[data-buzz=on] .vA .puck .disc{animation:buzz .5s linear 2}
+.vA .puck .disc{position:relative}
+.vA .ring{position:absolute;inset:-6px;width:56px;height:56px;transform:rotate(-90deg);pointer-events:none;overflow:visible}
+.vA .ring circle{fill:none;stroke-width:3}
+.vA .ring .trk{stroke:transparent}
+.vA .ring .arc{stroke:var(--ringc,var(--up));stroke-linecap:round;stroke-dasharray:calc(var(--lean,0) * 100) 100;transition:stroke-dasharray .35s var(--ease),stroke .3s}
+.vA .ring .thr{stroke:var(--ink3);stroke-dasharray:1.2 98.8;stroke-dashoffset:calc(var(--thr,.55) * -100 + .6)}
+[data-mode=off] .vA .ring,[data-mode=pending] .vA .ring,[data-mode=charging] .vA .ring,[data-mode=calib] .vA .ring,[data-mode=uncal] .vA .ring{display:none}
+.vA .flyout{position:absolute;right:12px;bottom:60px;width:360px;padding:18px;border-radius:12px;background:var(--mat);backdrop-filter:blur(40px) saturate(1.8);box-shadow:var(--shadow);border:1px solid var(--sep);z-index:30;transform-origin:bottom right;transition:opacity .2s var(--ease),transform .3s var(--ease),visibility 0s .3s;opacity:0;transform:translateY(14px);visibility:hidden}
+[data-panel=open] .vA .flyout{opacity:1;transform:none;visibility:visible;transition:opacity .2s var(--ease),transform .3s var(--ease)}
+.vA .head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.vA .head .badge{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:#fff;flex:none;transition:background-color .5s}
+[data-mode=off] .vA .head .badge,[data-mode=pending] .vA .head .badge,[data-mode=uncal] .vA .head .badge{background:var(--fill);color:var(--ink2)}
+.vA .head .battery{margin-left:auto;align-self:flex-start}
+.vA .tiles{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.vA .tile{background:var(--card);border-radius:12px;padding:12px 14px;box-shadow:0 0 0 1px var(--sep)}
+.vA .tile .row{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:500}
+.vA .tile .row + .seg{margin-top:10px}
+.vA .tile .note{font-size:12px;color:var(--ink2);margin-top:2px;font-weight:400}
+.vA .disclose{display:flex;width:100%;align-items:center;justify-content:space-between;padding:12px 2px 4px;font-size:14px;font-weight:500}
+.vA .disclose svg{transition:transform .3s var(--ease);color:var(--ink3)}
+[data-stats=open] .vA .disclose svg{transform:rotate(90deg)}
+.vA .statswrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
+[data-stats=open] .vA .statswrap{grid-template-rows:1fr}
+.vA .statswrap > div{overflow:hidden}
+.vA .statswrap .stats{padding:10px 2px 6px}
+.vA .foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--sep)}
+
+/* ======================= VARIANT B: edge meter + side sheet ======================= */
+.vB .meter{position:absolute;right:0;top:34%;width:22px;height:150px;display:grid;place-items:center end;cursor:grab;touch-action:none;z-index:20}
+.vB .meter .track{position:relative;width:10px;height:150px;border-radius:6px 0 0 6px;background:rgba(255,255,255,.9);box-shadow:0 4px 18px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.05);overflow:hidden;transition:width .35s var(--ease)}
+[data-theme=dark] .vB .meter .track{background:#2a2a2e}
+.vB .meter:hover .track,[data-buzz=on] .vB .meter .track{width:44px}
+.vB .meter .fill{position:absolute;left:0;right:0;bottom:0;height:calc(18% + 82% * var(--lean,.2));background:var(--pc);transition:height .35s var(--ease),background-color .5s var(--ease)}
+[data-mode=off] .vB .meter .fill,[data-mode=uncal] .vB .meter .fill{height:0}
+[data-mode=pending] .vB .meter .fill{height:100%;background:var(--fill);animation:breathe 1.4s ease-in-out infinite}
+[data-mode=charging] .vB .meter .fill{height:calc(var(--batt,70%))}
+.vB .meter .thresh{position:absolute;left:0;right:0;bottom:calc(18% + 82% * var(--thr,.55));height:2px;background:rgba(0,0,0,.25);mix-blend-mode:multiply}
+[data-mode=off] .vB .meter .thresh,[data-mode=charging] .vB .meter .thresh,[data-mode=pending] .vB .meter .thresh{display:none}
+.vB .meter .mfig{position:absolute;top:10px;left:50%;translate:-50% 0;color:#fff;opacity:0;transition:opacity .2s}
+.vB .meter:hover .mfig{opacity:1}
+[data-mode=off] .vB .meter .mfig,[data-mode=uncal] .vB .meter .mfig{color:var(--ink2)}
+[data-buzz=on] .vB .meter .track{animation:buzz .5s linear 2}
+.vB .sheet{position:absolute;top:10px;right:10px;bottom:58px;width:380px;border-radius:14px;background:var(--mat);backdrop-filter:blur(40px) saturate(1.8);box-shadow:var(--shadow);border:1px solid var(--sep);z-index:30;display:grid;grid-template-rows:auto auto 1fr auto;transform:translateX(calc(100% + 24px));transition:transform .45s var(--ease)}
+[data-panel=open] .vB .sheet{transform:none}
+.vB .sheet .close{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--fill);color:var(--ink2);display:grid;place-items:center}
+.vB .hero{padding:36px 24px 18px;text-align:center}
+.vB .hero .big{width:112px;height:112px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--pc) 14%,transparent);transition:background-color .5s var(--ease)}
+.vB .hero .t-title{font-size:26px}
+.vB .tabs{margin:0 20px 12px;grid-template-columns:1fr 1fr}
+.vB .tabs .thumb{width:calc((100% - 4px)/2);transform:translateX(calc(100% * var(--tab-i,0)))}
+.vB .scroll{overflow:auto;padding:0 20px 16px}
+.vB .group{background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--sep);margin-bottom:14px}
+.vB .group .r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;font-size:14px;border-top:1px solid var(--sep)}
+.vB .group .r:first-child{border-top:0}
+.vB .group .r.stack{display:block}
+.vB .group .r.stack .seg{margin-top:10px}
+.vB .group .cap{font-size:12px;color:var(--ink2);padding:0 4px 6px}
+.vB .tab-now,.vB .tab-stats{display:none}
+[data-stats=closed] .vB .tab-now{display:block}
+[data-stats=open] .vB .tab-stats{display:block}
+.vB .foot{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid var(--sep)}
+
+/* ======================= VARIANT C: capsule that expands ======================= */
+.vC .cap{position:absolute;top:14px;left:50%;translate:-50% 0;width:210px;border-radius:22px;background:#000;color:#f5f5f7;box-shadow:0 10px 30px rgba(0,0,0,.28);z-index:30;overflow:hidden;touch-action:none;transition:width .5s var(--spring),border-radius .5s var(--spring),opacity .3s;--ink:#f5f5f7;--ink2:#98989d;--ink3:#5a5a5f;--fill:rgba(120,120,128,.32);--card:rgba(255,255,255,.07);--sep:rgba(255,255,255,.1);--danger:#FF6B5E}
+[data-panel=open] .vC .cap{width:380px;border-radius:30px}
+[data-widget=hidden][data-panel=closed] .vC .cap{opacity:0;pointer-events:none}
+.vC .capbar{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px 0 8px;width:100%;cursor:grab;text-align:left}
+.vC .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:#fff;flex:none;transition:background-color .5s var(--ease)}
+[data-mode=off] .vC .dot,[data-mode=uncal] .vC .dot,[data-mode=pending] .vC .dot{background:rgba(255,255,255,.12);color:#98989d}
+[data-mode=pending] .vC .dot{animation:breathe 1.4s ease-in-out infinite}
+.vC .capbar b{font-size:14px;font-weight:600;white-space:nowrap}
+.vC .capbar .short{margin-left:auto;font-size:13px;color:#98989d;white-space:nowrap}
+[data-mode=slouching] .vC .capbar .short{color:var(--sl)}
+[data-buzz=on] .vC .cap{animation:buzz .5s linear 2}
+.vC .body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--spring)}
+[data-panel=open] .vC .body{grid-template-rows:1fr}
+.vC .body > div{overflow:hidden}
+.vC .inner{padding:8px 18px 18px;opacity:0;transition:opacity .2s}
+[data-panel=open] .vC .inner{opacity:1;transition:opacity .3s .15s}
+.vC .ctl{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-top:12px;font-size:14px}
+.vC .ctl .seg{grid-column:1 / -1}
+.vC .linkrow{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--sep);font-size:13px}
+.vC .linkrow .btn{height:30px;padding:0 4px}
+.vC .stats{display:none;padding-top:14px}
+[data-stats=open] .vC .stats{display:block}
+[data-theme] .vC .seg .thumb{background:#636366}
+.vC .calib{height:40px}
+[data-calibrated=no] .vC .calib{background:var(--blue)}
+
+/* ---------- prototype chrome (not the design) ---------- */
+#sim{position:fixed;left:14px;bottom:62px;width:258px;z-index:100;background:#111;color:#ddd;border-radius:10px;padding:12px;font:11.5px/1.45 ui-monospace,Consolas,monospace;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#sim h4{font-size:11.5px;color:#fff;display:flex;justify-content:space-between;margin-bottom:6px}
+#sim h4 button{color:#888;font:inherit}
+#sim .grp{margin-top:8px}
+#sim .grp > span{color:#777;display:block;margin-bottom:3px}
+#sim .chips{display:flex;flex-wrap:wrap;gap:4px}
+#sim .chips button{padding:2px 6px;border-radius:4px;background:#2a2a2a;color:#ccc;font:inherit}
+#sim .chips button.on{background:#ddd;color:#111}
+#sim label{display:flex;align-items:center;gap:6px;cursor:pointer}
+#sim input[type=range]{width:100%}
+#sim pre{margin-top:8px;color:#8f8;white-space:pre-wrap;max-height:120px;overflow:auto}
+#sim.min .body{display:none}
+#switcher{position:fixed;left:50%;bottom:60px;translate:-50% 0;z-index:100;display:flex;align-items:center;gap:4px;background:#111;color:#fff;border-radius:999px;padding:4px;font:12px ui-monospace,Consolas,monospace;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#switcher button{width:30px;height:30px;border-radius:50%;color:#fff;font-size:15px}
+#switcher button:hover{background:#333}
+#switcher span{padding:0 10px;white-space:nowrap}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes buzz{0%,100%{translate:0 0}20%{translate:-2px 0}40%{translate:2px 0}60%{translate:-1.5px 0}80%{translate:1.5px 0}}
+.vC .cap{animation-composition:add}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div id="desktop">
+  <div class="appwin" aria-hidden="true">
+    <div class="bar">quarterly-plan.md · Editor<div class="caps"><span>–</span><span>▢</span><span>✕</span></div></div>
+    <div class="body">
+      <div class="side"><i style="width:70%"></i><i style="width:55%"></i><i style="width:80%"></i><i style="width:45%"></i><i style="width:62%"></i></div>
+      <div class="doc"><i style="width:40%;height:16px"></i><i></i><i style="width:92%"></i><i style="width:86%"></i><i style="width:60%"></i><br><i style="width:95%"></i><i style="width:88%"></i><i style="width:72%"></i><i></i><i style="width:50%"></i></div>
+    </div>
+  </div>
+  <div id="stage"></div>
+  <div id="taskbar">
+    <div class="apps"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
+    <div class="tray">
+      <span class="ti">⌃</span>
+      <button class="ti" id="trayicon" data-action="tray" data-bind-title="trayTitle" aria-label="Upright GO 2"><span class="tray-dot"></span></button>
+      <span class="ti">📶</span><span class="ti">🔊</span>
+      <div class="clock">10:42<br>04/12/2026</div>
+    </div>
+  </div>
+  <div class="traymenu" role="menu">
+    <button data-action="toggleWidget" data-bind="widgetMenu">Hide floating indicator</button>
+    <button data-action="openPanel">Open Upright</button>
+    <hr>
+    <button data-action="conn" data-bind="connMenu">Disconnect</button>
+    <button data-action="quit">Quit Upright</button>
+  </div>
+</div>
+
+<div id="sim">
+  <h4>Simulator <button data-sim="min">hide</button></h4>
+  <div class="body">
+    <div class="grp"><span>connection</span><div class="chips" id="simConn"></div></div>
+    <div class="grp"><label><input type="checkbox" id="simPhone"> phone app holds the Device</label></div>
+    <div class="grp"><span>posture</span>
+      <label><input type="checkbox" id="simLive" checked> live (random walk, 10 Hz)</label>
+      <label><input type="checkbox" id="simDeb" checked> 3 s debounce</label>
+      <input type="range" id="simAngle" min="-5" max="35" step="0.5">
+      <div class="chips"><button data-sim="sit">sit upright</button><button data-sim="slouch">slouch</button></div>
+    </div>
+    <div class="grp"><span>device</span>
+      <label><input type="checkbox" id="simChg"> on the charger</label>
+      <label><input type="checkbox" id="simCal" checked> calibrated</label>
+      <label>battery <input type="range" id="simBatt" min="0" max="100" step="10"></label>
+    </div>
+    <div class="grp"><span>windows theme</span><div class="chips"><button data-sim="light">light</button><button data-sim="dark">dark</button></div></div>
+    <pre id="dump"></pre>
+  </div>
+</div>
+<div id="switcher"><button data-sw="-1" aria-label="Previous variant">‹</button><span id="swlabel"></span><button data-sw="1" aria-label="Next variant">›</button></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const root=document.documentElement;
+const THRESH=15, DEBOUNCE=3000;
+const FIG=(sz=24)=>`<svg class="fig" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><g class="tilt"><circle cx="8.5" cy="4.2" r="2.6"/><path d="M8.5 8.4 V15"/></g><path d="M8.5 15 H15.5 V20.5"/></svg>`;
+const CHEV=`<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/* ---------------- state ---------------- */
+const now=()=>performance.now();
+const S={conn:'connected',calibrated:true,calib:'idle',calibN:3,charging:false,battery:70,angle:4,raw:false,posture:'upright',
+  rawSince:now(),postureSince:now()-12*60000,vibration:true,delay:15,stats:false,panel:false,widget:true,traymenu:false,
+  live:true,debounce:true,phone:false,theme:'light',up:3*3600+41*60,sl:47*60,buzzUntil:0,buzzedFor:null};
+const WEEK=[{d:'S',u:0,s:0},{d:'S',u:.4,s:.1},{d:'M',u:5.2,s:1.1},{d:'T',u:4.6,s:1.6},{d:'W',u:5.8,s:.7},{d:'T',u:3.9,s:1.3}];
+
+/* ---------------- shared components ---------------- */
+const battery=()=>`<span class="battery"><span class="batt"><i></i></span><span data-bind="batt"></span></span>`;
+const calib=()=>`<button class="calib" data-action="calibrate"><span class="bar"></span><span class="lbl" data-bind="calibLabel">Calibrate</span></button>`;
+const vibSwitch=()=>`<button class="switch" role="switch" data-action="vib" aria-label="Vibration"></button>`;
+const delaySeg=()=>`<div class="seg" role="radiogroup" aria-label="Delay"><span class="thumb"></span>${[5,15,30,60].map(v=>`<button data-action="delay" data-v="${v}" aria-pressed="false">${v} s</button>`).join('')}</div>`;
+const connHero=()=>`
+  <div class="only-off connhero"><div class="t-title" data-bind="status"></div><p class="t-sub" data-bind="sub"></p><button class="btn primary" data-action="conn">Connect</button></div>
+  <div class="only-pending connhero"><div class="spinner"></div><div class="t-title" data-bind="status"></div><p class="t-sub" data-bind="sub"></p><button class="btn quiet" data-action="conn">Cancel</button></div>`;
+const stats=()=>`<div class="stats">
+  <p class="lead">You sat upright <b data-bind="upPct"></b> of the time today.</p>
+  <div class="ratio"><i class="u"></i><i class="s"></i></div>
+  <div class="legend"><span><i style="background:var(--up)"></i>Upright <b data-bind="upT"></b></span><span><i style="background:var(--sl)"></i>Slouch <b data-bind="slT"></b></span></div>
+  <div class="week">${WEEK.map(w=>`<div class="wk ${w.u+w.s?'':'empty'}"><div class="col"><i class="u" style="height:${w.u/8*100}%"></i><i class="s" style="height:${w.s/8*100}%"></i></div>${w.d}</div>`).join('')}<div class="wk today"><div class="col"><i class="u" id="tdu"></i><i class="s" id="tds"></i></div>F</div></div>
+</div>`;
+
+/* ---------------- variants ---------------- */
+const VARIANTS={
+A:{name:'Puck + tray flyout',html:()=>`<div class="vA">
+  <div class="puck" data-drag="free" data-action="openPanel"><div class="disc">${FIG(26)}<svg class="ring" viewBox="0 0 56 56" aria-hidden="true"><circle class="trk" cx="28" cy="28" r="26.5"/><circle class="arc" cx="28" cy="28" r="26.5" pathLength="100"/><circle class="thr" cx="28" cy="28" r="26.5" pathLength="100"/></svg></div><div class="lab"><b data-bind="status"></b><span data-bind="sub"></span></div></div>
+  <div class="flyout panel" role="dialog" aria-label="Upright GO 2">
+    <div class="only-live">
+      <div class="head"><div class="badge">${FIG(24)}</div><div><div class="t-title" data-bind="status"></div><div class="t-sub" data-bind="sub"></div></div>${battery()}</div>
+      ${calib()}<p class="calib-hint" data-bind="calibHint"></p>
+      <div class="tiles">
+        <div class="tile"><div class="row"><div>Vibration<div class="note" data-bind="vibNote"></div></div>${vibSwitch()}</div>${delaySeg()}</div>
+      </div>
+      <button class="disclose" data-action="stats">Statistics ${CHEV}</button>
+      <div class="statswrap"><div>${stats()}</div></div>
+    </div>
+    ${connHero()}
+    <div class="foot only-live"><button class="btn quiet" data-action="toggleWidget" data-bind="widgetMenu"></button><button class="btn danger" data-action="conn">Disconnect</button></div>
+  </div></div>`},
+B:{name:'Edge meter + side sheet',html:()=>`<div class="vB">
+  <div class="meter" data-drag="y" data-action="openPanel"><div class="track"><div class="fill"></div><div class="thresh"></div><div class="mfig">${FIG(22)}</div></div></div>
+  <aside class="sheet panel" role="dialog" aria-label="Upright GO 2">
+    <button class="close" data-action="closePanel" aria-label="Close">✕</button>
+    <div class="hero"><div class="big tint">${FIG(64)}</div><div class="t-title" data-bind="status"></div><div class="t-sub" data-bind="sub"></div></div>
+    <div class="only-live"><div class="seg tabs" role="tablist"><span class="thumb"></span><button data-action="tab" data-v="now" aria-pressed="true">Now</button><button data-action="tab" data-v="stats" aria-pressed="false">Statistics</button></div></div>
+    <div class="scroll">
+      <div class="only-live">
+        <div class="tab-now">
+          <div class="group"><div class="r stack">${calib()}<p class="calib-hint" data-bind="calibHint"></p></div></div>
+          <div class="group"><div class="r"><span>Vibration</span>${vibSwitch()}</div><div class="r stack"><span>Delay before buzz</span>${delaySeg()}</div></div>
+          <div class="group"><div class="r"><span>Battery</span>${battery()}</div></div>
+        </div>
+        <div class="tab-stats"><div class="group"><div class="r stack">${stats()}</div></div></div>
+      </div>
+      <div class="only-off connhero" style="padding-top:0"><button class="btn primary" data-action="conn">Connect</button></div>
+      <div class="only-pending connhero" style="padding-top:0"><div class="spinner"></div><button class="btn quiet" data-action="conn">Cancel</button></div>
+    </div>
+    <div class="foot only-live"><button class="btn quiet" data-action="toggleWidget" data-bind="widgetMenu"></button><button class="btn danger" data-action="conn">Disconnect</button></div>
+  </aside></div>`},
+C:{name:'Capsule that expands',html:()=>`<div class="vC">
+  <div class="cap panel" data-drag="x">
+    <button class="capbar" data-action="togglePanel"><span class="dot">${FIG(18)}</span><b data-bind="status"></b><span class="short" data-bind="short"></span></button>
+    <div class="body"><div><div class="inner">
+      <div class="only-live">
+        ${calib()}<p class="calib-hint" data-bind="calibHint"></p>
+        <div class="ctl"><span>Vibration</span>${vibSwitch()}${delaySeg()}</div>
+        <div class="stats-slot">${stats()}</div>
+        <div class="linkrow"><button class="btn quiet" data-action="stats" data-bind="statsLink"></button>${battery()}<button class="btn danger" data-action="conn">Disconnect</button></div>
+      </div>
+      ${connHero()}
+    </div></div></div>
+  </div></div>`},
+};
+let variant=new URLSearchParams(location.search).get('variant')||'A';
+if(!VARIANTS[variant]) variant='A';
+function mount(){
+  $('#stage').innerHTML=VARIANTS[variant].html();
+  root.dataset.variant=variant;
+  $('#swlabel').textContent=`${variant}  ${VARIANTS[variant].name}`;
+  const u=new URL(location); u.searchParams.set('variant',variant); history.replaceState(null,'',u);
+  lastText={}; render(true);
+}
+
+/* ---------------- derived ---------------- */
+function mode(){
+  if(S.conn==='disconnected'||S.conn==='notfound') return 'off';
+  if(S.conn!=='connected') return 'pending';
+  if(S.charging) return 'charging';
+  if(S.calib!=='idle') return 'calib';
+  if(!S.calibrated) return 'uncal';
+  return S.posture;
+}
+const fmtDur=s=>{s=Math.max(0,Math.floor(s)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h?`${h} h ${m} min`:`${m} min`;};
+const fmtClock=s=>{s=Math.max(0,Math.floor(s)); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};
+function texts(t){
+  const m=mode(); const since=(t-S.postureSince)/1000;
+  let status,sub,short='';
+  switch(m){
+    case 'off': status=S.conn==='notfound'?'Not found':'Not connected';
+      sub=S.conn==='notfound'?'Your Upright GO 2 may be connected to the phone app. Close the app and try again.':'Connect to see your posture here.'; break;
+    case 'pending': status=S.conn==='connecting'?'Connecting…':'Reconnecting…';
+      sub=S.conn==='connecting'?'Looking for your Upright GO 2.':'The connection dropped. Trying again.'; break;
+    case 'charging': status='Charging'; sub=`Battery at ${S.battery}%. Posture pauses while on the charger.`; short=`${S.battery}%`; break;
+    case 'calib': status=S.calib==='countdown'?'Sit upright':S.calib==='calibrating'?'Calibrating…':'Calibrated';
+      sub=S.calib==='done'?'This is your new upright.':'Hold still in your upright posture.'; break;
+    case 'uncal': status='Not calibrated'; sub='Sit upright, then calibrate.'; short='Calibrate'; break;
+    case 'upright': status='Upright'; sub=`For ${fmtDur(since)}`; short=fmtDur(since); break;
+    case 'slouching': {
+      status='Slouching';
+      if(S.vibration){ const left=Math.ceil(S.delay-(t-S.rawSince)/1000);
+        if(left>0){sub=`Buzz in ${left} s`; short=`${left} s`;} else if(t<S.buzzUntil){sub='Buzzing'; short='Buzz';} else {sub=`For ${fmtClock(since)}`; short=fmtClock(since);} }
+      else {sub=`For ${fmtClock(since)}`; short=fmtClock(since);}
+    }
+  }
+  const tot=S.up+S.sl||1;
+  return {status,sub,short,
+    batt:`${S.battery}%`,
+    calibLabel:S.calib==='countdown'?`Sit upright… ${S.calibN}`:S.calib==='calibrating'?'Calibrating…':S.calib==='done'?'✓  Calibrated':(S.calibrated?'Recalibrate':'Calibrate'),
+    calibHint:S.calib!=='idle'?'Keep your upright posture until it finishes.':S.calibrated?'Recalibrate whenever upright feels off, or after putting the Device back on.':'Sit comfortably upright, the way you work, then press Calibrate.',
+    vibNote:S.vibration?`Buzzes after ${S.delay} s of slouching`:'Tracking only, no buzz',
+    upT:fmtDur(S.up),slT:fmtDur(S.sl),upPct:`${Math.round(S.up/tot*100)}%`,
+    widgetMenu:S.widget?'Hide floating indicator':'Show floating indicator',
+    connMenu:S.conn==='connected'?'Disconnect':(S.conn==='disconnected'||S.conn==='notfound')?'Connect':'Cancel connecting',
+    statsLink:S.stats?'Hide statistics':'Statistics',
+    trayTitle:`Upright GO 2: ${status}`};
+}
+
+/* ---------------- render ---------------- */
+let lastText={}, lastN=null;
+function setD(k,v){ if(root.dataset[k]!==v) root.dataset[k]=v; }
+function render(force){
+  const t=now(), m=mode(), tx=texts(t);
+  setD('mode',m); setD('conn',S.conn); setD('vib',S.vibration?'on':'off'); setD('stats',S.stats?'open':'closed');
+  setD('panel',S.panel?'open':'closed'); setD('widget',S.widget?'shown':'hidden'); setD('calib',S.calib);
+  setD('calibrated',S.calibrated?'yes':'no'); setD('charging',S.charging?'on':'off'); setD('theme',S.theme);
+  setD('traymenu',S.traymenu?'open':'closed'); setD('buzz',t<S.buzzUntil?'on':'off');
+  const tilt=(m==='upright'||m==='slouching'||m==='uncal')?Math.max(-8,Math.min(40,S.angle)):0;
+  root.style.setProperty('--tilt',`${tilt.toFixed(1)}deg`);
+  root.style.setProperty('--lean',Math.max(0,Math.min(1,S.angle/(THRESH*1.8))).toFixed(3));
+  root.style.setProperty('--thr',(1/1.8).toFixed(3));
+  root.style.setProperty('--ringc',S.angle>THRESH?'var(--sl)':'var(--up)');
+  root.style.setProperty('--batt',`${S.battery}%`);
+  root.style.setProperty('--seg-i',[5,15,30,60].indexOf(S.delay));
+  root.style.setProperty('--tab-i',S.stats?1:0);
+  const tot=S.up+S.sl||1; root.style.setProperty('--upf',(S.up/tot).toFixed(3)); root.style.setProperty('--slf',(S.sl/tot).toFixed(3));
+  for(const [k,v] of Object.entries(tx)){ if(force||lastText[k]!==v){ $$(`[data-bind="${k}"]`).forEach(el=>el.textContent=v); lastText[k]=v; } }
+  $('#trayicon').title=tx.trayTitle;
+  $$('.seg [data-action=delay]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===S.delay)));
+  $$('[data-action=tab]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v==='stats')===S.stats)));
+  $$('.switch').forEach(b=>b.setAttribute('aria-checked',String(S.vibration)));
+  const tdu=$('#tdu'),tds=$('#tds'); if(tdu){tdu.style.height=`${S.up/3600/8*100}%`; tds.style.height=`${S.sl/3600/8*100}%`;}
+  if(S.calib==='countdown'&&lastN!==S.calibN){ $$('.calib .lbl').forEach(el=>{el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}); }
+  lastN=S.calib==='countdown'?S.calibN:null;
+  syncSim(); dump(m);
+}
+
+/* ---------------- simulation loop ---------------- */
+let target=4,nextSwitch=0,lastT=now();
+function tick(){
+  const t=now(), dt=t-lastT; lastT=t;
+  const sensing=S.conn==='connected'&&!S.charging;
+  if(S.live&&sensing&&S.calib==='idle'){
+    if(t>nextSwitch){ target=Math.random()<.35?18+Math.random()*10:1+Math.random()*8; nextSwitch=t+6000+Math.random()*9000; }
+    S.angle+= (target-S.angle)*.05+(Math.random()-.5)*.9;
+  }
+  const raw=S.angle>THRESH;
+  if(raw!==S.raw){S.raw=raw;S.rawSince=t;}
+  const isSl=S.posture==='slouching';
+  if(S.raw!==isSl&&(!S.debounce||t-S.rawSince>=DEBOUNCE)){S.posture=S.raw?'slouching':'upright';S.postureSince=S.debounce?S.rawSince:t;S.buzzedFor=null;}
+  if(sensing&&S.calibrated&&S.calib==='idle'&&S.vibration&&S.posture==='slouching'&&S.buzzedFor!==S.rawSince&&(t-S.rawSince)/1000>=S.delay){S.buzzedFor=S.rawSince;S.buzzUntil=t+1600;}
+  if(sensing&&S.calibrated&&S.calib==='idle'){ if(S.posture==='upright')S.up+=dt/1000; else S.sl+=dt/1000; }
+  render();
+}
+setInterval(tick,100);
+
+/* ---------------- actions ---------------- */
+let connTimer=null, calibTimers=[];
+function connect(){
+  S.conn='connecting'; clearTimeout(connTimer);
+  connTimer=setTimeout(()=>{ if(S.phone){S.conn='notfound';} else {S.conn='connected';S.calibrated=false;$('#simCal').checked=false;S.angle=6;S.postureSince=now();} },2000);
+}
+function act(a,el){
+  switch(a){
+    case 'openPanel': S.panel=true; S.traymenu=false; break;
+    case 'closePanel': S.panel=false; break;
+    case 'togglePanel': S.panel=!S.panel; break;
+    case 'tray': S.traymenu=false; S.panel=!S.panel; if(!S.widget&&variant==='C'&&!S.panel){} break;
+    case 'stats': S.stats=!S.stats; break;
+    case 'tab': S.stats=el.dataset.v==='stats'; break;
+    case 'vib': S.vibration=!S.vibration; break;
+    case 'delay': S.delay=+el.dataset.v; break;
+    case 'toggleWidget': S.widget=!S.widget; S.traymenu=false; break;
+    case 'quit': S.traymenu=false; S.panel=false; S.conn='disconnected'; S.widget=false; flash('Quit: the app would exit here and the Device is released.'); setTimeout(()=>{S.widget=true;},2200); break;
+    case 'conn':
+      S.traymenu=false;
+      if(S.conn==='connected'){S.conn='disconnected';}
+      else if(S.conn==='connecting'||S.conn==='reconnecting'){clearTimeout(connTimer);S.conn='disconnected';}
+      else connect();
+      break;
+    case 'calibrate':
+      if(S.calib!=='idle'||S.conn!=='connected'||S.charging) break;
+      S.calib='countdown'; S.calibN=3; calibTimers.forEach(clearTimeout);
+      calibTimers=[setTimeout(()=>S.calibN=2,1000),setTimeout(()=>S.calibN=1,2000),
+        setTimeout(()=>{S.calib='calibrating';},3000),
+        setTimeout(()=>{S.calib='done';S.calibrated=true;$('#simCal').checked=true;S.angle=.5;target=3;S.raw=false;S.posture='upright';S.postureSince=now();},4300),
+        setTimeout(()=>{S.calib='idle';},6000)];
+      break;
+  }
+  render(true);
+}
+let suppressClick=false;
+document.addEventListener('click',e=>{
+  if(suppressClick){suppressClick=false;return;}
+  const sw=e.target.closest('[data-sw]'); if(sw){cycle(+sw.dataset.sw);return;}
+  const a=e.target.closest('[data-action]');
+  if(a){ act(a.dataset.action,a); return; }
+  if(!e.target.closest('.panel,#sim,#switcher,.traymenu')){ if(S.panel||S.traymenu){S.panel=false;S.traymenu=false;render(true);} }
+});
+$('#trayicon').addEventListener('contextmenu',e=>{e.preventDefault();S.traymenu=!S.traymenu;S.panel=false;render(true);});
+document.addEventListener('contextmenu',e=>{ if(!e.target.closest('#trayicon')&&S.traymenu){S.traymenu=false;render(true);} });
+
+/* drag (free / x / y) */
+let drag=null;
+document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('[data-drag]'); if(!el||e.button!==0) return;
+  if(el.dataset.drag==='x'&&!e.target.closest('.capbar')) return;
+  const r=el.getBoundingClientRect(); drag={el,m:el.dataset.drag,x0:e.clientX,y0:e.clientY,r,moved:false};
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag) return; const dx=e.clientX-drag.x0, dy=e.clientY-drag.y0;
+  if(!drag.moved&&Math.hypot(dx,dy)<5) return; drag.moved=true;
+  const {el,m,r}=drag, W=innerWidth, H=innerHeight-48;
+  if(m==='free'){el.style.right='auto';el.style.left=Math.max(4,Math.min(W-r.width-4,r.left+dx))+'px';el.style.top=Math.max(4,Math.min(H-r.height-4,r.top+dy))+'px';}
+  if(m==='y'){el.style.top=Math.max(4,Math.min(H-r.height-4,r.top+dy))+'px';}
+  if(m==='x'){el.style.left=Math.max(r.width/2+4,Math.min(W-r.width/2-4,r.left+r.width/2+dx))+'px';}
+});
+document.addEventListener('pointerup',()=>{ if(drag&&drag.moved) suppressClick=true; drag=null; });
+
+/* variant switcher */
+function cycle(d){ const ks=Object.keys(VARIANTS); variant=ks[(ks.indexOf(variant)+d+ks.length)%ks.length]; S.panel=false; mount(); }
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,[contenteditable]')) return;
+  if(e.key==='ArrowLeft')cycle(-1); if(e.key==='ArrowRight')cycle(1);
+  if(e.key==='Escape'&&(S.panel||S.traymenu)){S.panel=false;S.traymenu=false;render(true);}
+});
+
+/* ---------------- simulator wiring ---------------- */
+const CONNS=['disconnected','connecting','connected','reconnecting','notfound'];
+$('#simConn').innerHTML=CONNS.map(c=>`<button data-c="${c}">${c}</button>`).join('');
+$('#simConn').addEventListener('click',e=>{const b=e.target.closest('[data-c]'); if(!b) return; clearTimeout(connTimer); S.conn=b.dataset.c; render(true);});
+$('#simLive').onchange=e=>{S.live=e.target.checked;};
+$('#simDeb').onchange=e=>{S.debounce=e.target.checked;};
+$('#simPhone').onchange=e=>{S.phone=e.target.checked;};
+$('#simAngle').oninput=e=>{S.live=false;$('#simLive').checked=false;S.angle=+e.target.value;};
+$('#simChg').onchange=e=>{S.charging=e.target.checked;};
+$('#simCal').onchange=e=>{S.calibrated=e.target.checked;};
+$('#simBatt').oninput=e=>{S.battery=+e.target.value;};
+$('#sim').addEventListener('click',e=>{const b=e.target.closest('[data-sim]'); if(!b) return; const v=b.dataset.sim;
+  if(v==='min') {$('#sim').classList.toggle('min'); b.textContent=$('#sim').classList.contains('min')?'show':'hide';}
+  if(v==='sit'){S.live=false;$('#simLive').checked=false;S.angle=3;}
+  if(v==='slouch'){S.live=false;$('#simLive').checked=false;S.angle=24;}
+  if(v==='light'||v==='dark') S.theme=v;
+  render(true);});
+function syncSim(){
+  $$('#simConn button').forEach(b=>b.classList.toggle('on',b.dataset.c===S.conn));
+  $$('#sim [data-sim=light],#sim [data-sim=dark]').forEach(b=>b.classList.toggle('on',b.dataset.sim===S.theme));
+  const a=$('#simAngle'); if(document.activeElement!==a) a.value=S.angle;
+  $('#simBatt').value=S.battery; $('#simChg').checked=S.charging;
+}
+let flashMsg='',flashUntil=0; function flash(m){flashMsg=m;flashUntil=now()+2500;}
+function dump(m){
+  $('#dump').textContent=
+`mode     ${m}
+angle    ${S.angle.toFixed(1)}° (slouch > ${THRESH}°)
+raw      ${S.raw?'slouch':'upright'} · shown ${S.posture}
+panel    ${S.panel?'open':'closed'} · stats ${S.stats?'open':'closed'}
+widget   ${S.widget?'shown':'hidden'}
+${now()<flashUntil?flashMsg:''}`;
+}
+mount();
+</script>
+</body>
+</html>
