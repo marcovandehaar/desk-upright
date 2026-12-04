@@ -1,0 +1,127 @@
+[   0.04s] scanning...
+[  21.95s] found 'UprightGO2' XX:XX:XX:XX:XX:XX rssi Some(-85)
+[  24.10s] connected
+[  24.10s] ---- 42 characteristics ----
+[  24.10s]   svc 1800   chr 2a00   CharPropFlags(READ)
+[  24.10s]   svc 1800   chr 2a01   CharPropFlags(READ)
+[  24.10s]   svc 1800   chr 2a04   CharPropFlags(READ)
+[  24.10s]   svc 1801   chr 2a05   CharPropFlags(INDICATE)
+[  24.10s]   svc 180a   chr 2a24   CharPropFlags(READ)
+[  24.10s]   svc 180a   chr 2a25   CharPropFlags(READ)
+[  24.10s]   svc 180a   chr 2a26   CharPropFlags(READ)
+[  24.10s]   svc 180a   chr 2a27   CharPropFlags(READ)
+[  24.10s]   svc 180a   chr 2a28   CharPropFlags(READ)
+[  24.10s]   svc 180a   chr 2a29   CharPropFlags(READ)
+[  24.10s]   svc 1800   chr 2aa6   CharPropFlags(READ)
+[  24.10s]   svc baa0   chr baa1   CharPropFlags(READ)
+[  24.10s]   svc baa0   chr baa2   CharPropFlags(WRITE)
+[  24.10s]   svc baa0   chr baa3   CharPropFlags(READ | NOTIFY)
+[  24.10s]   svc baa0   chr baa4   CharPropFlags(NOTIFY)
+[  24.10s]   svc baa0   chr baa5   CharPropFlags(READ | NOTIFY)
+[  24.10s]   svc baa0   chr baa6   CharPropFlags(READ | NOTIFY)
+[  24.10s]   svc bab0   chr bab1   CharPropFlags(READ | WRITE)
+[  24.10s]   svc bab0   chr bab2   CharPropFlags(READ | WRITE)
+[  24.10s]   svc bab0   chr bab3   CharPropFlags(READ | WRITE)
+[  24.10s]   svc bab0   chr bab4   CharPropFlags(READ | WRITE | NOTIFY)
+[  24.10s]   svc bab0   chr bab5   CharPropFlags(READ | WRITE | NOTIFY)
+[  24.10s]   svc bac0   chr bac1   CharPropFlags(WRITE)
+[  24.10s]   svc bac0   chr bac2   CharPropFlags(READ | NOTIFY)
+[  24.10s]   svc bac0   chr bac3   CharPropFlags(READ | NOTIFY)
+[  24.10s]   svc bac0   chr bac4   CharPropFlags(READ | NOTIFY)
+[  24.10s]   svc bac0   chr bac5   CharPropFlags(READ | NOTIFY)
+[  24.10s]   svc bad0   chr bad1   CharPropFlags(READ | NOTIFY)
+[  24.10s]   svc bad0   chr bad2   CharPropFlags(READ | NOTIFY)
+[  24.10s]   svc bad0   chr bad3   CharPropFlags(READ | WRITE | NOTIFY)
+[  24.10s]   svc bad0   chr bad4   CharPropFlags(WRITE)
+[  24.10s]   svc bae0   chr bae1   CharPropFlags(READ | NOTIFY)
+[  24.10s]   svc bae0   chr bae2   CharPropFlags(READ | NOTIFY)
+[  24.10s]   svc bae0   chr bae3   CharPropFlags(WRITE)
+[  24.10s]   svc bae0   chr bae4   CharPropFlags(READ)
+[  24.10s]   svc bae0   chr bae5   CharPropFlags(READ | WRITE | NOTIFY)
+[  24.10s]   svc bae0   chr bae6   CharPropFlags(WRITE)
+[  24.10s]   svc bae0   chr bae7   CharPropFlags(WRITE)
+[  24.10s]   svc bae0   chr bae8   CharPropFlags(WRITE)
+[  24.10s]   svc feed   chr 9d410007-35d6-f4dd-ba60-e7bd8dc491c0 CharPropFlags(READ)
+[  24.10s]   svc feed   chr 9d410018-35d6-f4dd-ba60-e7bd8dc491c0 CharPropFlags(WRITE_WITHOUT_RESPONSE)
+[  24.10s]   svc feed   chr 9d410019-35d6-f4dd-ba60-e7bd8dc491c0 CharPropFlags(NOTIFY)
+[  24.15s] INFO serial (2a25) = [ff, ff, ff, ff, ff, ff, ff, ff, ff, ff, ff, ff, ff, bf, c3, bf, c3, bf, c3, bf, c3, bf, c3, bf, c3, bf] '..........................'
+[  24.17s] INFO firmware (2a26) = [42, 20, 32, 2e, 36, 2e, 37] 'B 2.6.7'
+[  24.18s] INFO hardware (2a27) = [48, 20, 31, 2e, 30, 2e, 33, 20, 41, 30, 31] 'H 1.0.3 A01'
+[  24.20s] INFO manufacturer (2a29) = [55, 50, 52, 49, 47, 48, 54] 'UPRIGHT'
+[  24.21s] READ GENERAL_SETTING (byte3 = mode) (bab3) = [07, 00, 00, 01, 01, 01, 01, 08, 00, 00, 00, 00]
+[  24.23s] READ VIBRATION_STATUS (bab5) = [00, 00]
+[  24.24s] READ delay block (bab2) = [05, 96, 00, 04, 23, 02, 64, 00, 64, 00, 06, 00, 04, 14, 00]
+[  24.26s] READ CALIBRATION_ACK (bac2) = [02, 08, 01, 9e, 01, 54, 00, 00, fc, ff, fa, ff]
+[  24.27s] READ POSTURE (bac3) = [00, 00, 00]
+[  24.30s] READ ANGLE (bac4) = [98, 05, cf, ff, 07, f9]
+[  24.32s] subscribed to bac3
+[  24.33s] subscribed to bac4
+[  24.35s] subscribed to bac2
+[  24.36s] subscribed to bad1
+[  24.38s] subscribed to bad2
+[  24.39s] subscribed to bab5
+[  24.39s] bac6 not found
+
+  commands: cal | scal | r XXXX | s XXXX | dump | q
+
+[  24.43s] PWR battery [0c, 00, 00, 00, 00, 00] (100%) charging [00, 00, 00, 01, 01, 01] (off charger)
+[  24.43s] RATE/5s {"bac4": 2}
+[  24.43s] A  +36.4  posture ?
+[  24.90s] A  +36.1  posture ?
+[  25.39s] A  +35.7  posture ?
+[  25.89s] A  +35.5  posture ?
+[  26.39s] A  +35.8  posture ?
+[  26.91s] A  +35.9  posture ?
+[  27.44s] A  +36.9  posture ?
+[  27.89s] A  +39.1  posture ?
+[  28.41s] A  +38.6  posture ?
+[  28.91s] A  +38.2  posture ?
+[  29.41s] RATE/5s {"bac4": 319}
+[  29.41s] A  +37.9  posture ?
+[  29.90s] A  +37.7  posture ?
+[  30.44s] A  +37.5  posture ?
+[  30.91s] A  +37.8  posture ?
+[  31.43s] A  +38.1  posture ?
+[  31.90s] A  +37.9  posture ?
+[  32.40s] A  +37.8  posture ?
+[  32.90s] A  +37.6  posture ?
+[  33.44s] A  +37.4  posture ?
+[  33.90s] A  +37.4  posture ?
+[  34.40s] A  +37.5  posture ?
+[  34.40s] RATE/5s {"bac4": 320}
+[  34.91s] A  +37.7  posture ?
+[  35.40s] A  +37.8  posture ?
+[  35.90s] A  +35.1  posture ?
+[  36.40s] A  +35.7  posture ?
+[  36.90s] A  +35.2  posture ?
+[  37.44s] A  +36.5  posture ?
+[  37.90s] A  +36.6  posture ?
+[  38.40s] A  +36.3  posture ?
+[  38.90s] A  +35.6  posture ?
+[  39.40s] RATE/5s {"bac4": 320}
+[  39.40s] A  +35.5  posture ?
+[  39.89s] A  +35.6  posture ?
+[  40.44s] A  +35.9  posture ?
+[  40.90s] A  +35.7  posture ?
+[  41.40s] A  +35.7  posture ?
+[  41.91s] A  +35.8  posture ?
+[  42.43s] A  +34.7  posture ?
+[  42.90s] A  +31.2  posture ?
+[  43.40s] A  +29.7  posture ?
+[  43.90s] A  +32.3  posture ?
+[  44.40s] A  +32.8  posture ?
+[  44.40s] RATE/5s {"bac4": 320}
+[  44.90s] A  +32.8  posture ?
+[  45.40s] A  +32.7  posture ?
+[  45.90s] A  +32.6  posture ?
+[  46.43s] A  +32.4  posture ?
+[  46.90s] A  +32.7  posture ?
+[  47.43s] A  +33.0  posture ?
+[  47.91s] A  +33.0  posture ?
+[  48.40s] A  +32.8  posture ?
+[  48.90s] A  +32.6  posture ?
+[  49.41s] A  +32.5  posture ?
+[  49.41s] RATE/5s {"bac4": 320}
+[  49.90s] A  +32.6  posture ?
+[  50.40s] A  +32.6  posture ?
+[  50.43s] quitting

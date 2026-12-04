@@ -1,0 +1,902 @@
+[   0.04s] scanning...
+[   0.22s] found 'UprightGO2' XX:XX:XX:XX:XX:XX rssi Some(-77)
+[   2.27s] connected
+[   2.27s] ---- 42 characteristics ----
+[   2.27s]   svc 1800   chr 2a00   CharPropFlags(READ)
+[   2.27s]   svc 1800   chr 2a01   CharPropFlags(READ)
+[   2.27s]   svc 1800   chr 2a04   CharPropFlags(READ)
+[   2.27s]   svc 1801   chr 2a05   CharPropFlags(INDICATE)
+[   2.27s]   svc 180a   chr 2a24   CharPropFlags(READ)
+[   2.27s]   svc 180a   chr 2a25   CharPropFlags(READ)
+[   2.27s]   svc 180a   chr 2a26   CharPropFlags(READ)
+[   2.27s]   svc 180a   chr 2a27   CharPropFlags(READ)
+[   2.27s]   svc 180a   chr 2a28   CharPropFlags(READ)
+[   2.27s]   svc 180a   chr 2a29   CharPropFlags(READ)
+[   2.27s]   svc 1800   chr 2aa6   CharPropFlags(READ)
+[   2.27s]   svc baa0   chr baa1   CharPropFlags(READ)
+[   2.27s]   svc baa0   chr baa2   CharPropFlags(WRITE)
+[   2.27s]   svc baa0   chr baa3   CharPropFlags(READ | NOTIFY)
+[   2.27s]   svc baa0   chr baa4   CharPropFlags(NOTIFY)
+[   2.27s]   svc baa0   chr baa5   CharPropFlags(READ | NOTIFY)
+[   2.27s]   svc baa0   chr baa6   CharPropFlags(READ | NOTIFY)
+[   2.27s]   svc bab0   chr bab1   CharPropFlags(READ | WRITE)
+[   2.27s]   svc bab0   chr bab2   CharPropFlags(READ | WRITE)
+[   2.27s]   svc bab0   chr bab3   CharPropFlags(READ | WRITE)
+[   2.27s]   svc bab0   chr bab4   CharPropFlags(READ | WRITE | NOTIFY)
+[   2.27s]   svc bab0   chr bab5   CharPropFlags(READ | WRITE | NOTIFY)
+[   2.27s]   svc bac0   chr bac1   CharPropFlags(WRITE)
+[   2.27s]   svc bac0   chr bac2   CharPropFlags(READ | NOTIFY)
+[   2.27s]   svc bac0   chr bac3   CharPropFlags(READ | NOTIFY)
+[   2.27s]   svc bac0   chr bac4   CharPropFlags(READ | NOTIFY)
+[   2.27s]   svc bac0   chr bac5   CharPropFlags(READ | NOTIFY)
+[   2.27s]   svc bad0   chr bad1   CharPropFlags(READ | NOTIFY)
+[   2.27s]   svc bad0   chr bad2   CharPropFlags(READ | NOTIFY)
+[   2.27s]   svc bad0   chr bad3   CharPropFlags(READ | WRITE | NOTIFY)
+[   2.27s]   svc bad0   chr bad4   CharPropFlags(WRITE)
+[   2.27s]   svc bae0   chr bae1   CharPropFlags(READ | NOTIFY)
+[   2.27s]   svc bae0   chr bae2   CharPropFlags(READ | NOTIFY)
+[   2.27s]   svc bae0   chr bae3   CharPropFlags(WRITE)
+[   2.27s]   svc bae0   chr bae4   CharPropFlags(READ)
+[   2.27s]   svc bae0   chr bae5   CharPropFlags(READ | WRITE | NOTIFY)
+[   2.27s]   svc bae0   chr bae6   CharPropFlags(WRITE)
+[   2.27s]   svc bae0   chr bae7   CharPropFlags(WRITE)
+[   2.27s]   svc bae0   chr bae8   CharPropFlags(WRITE)
+[   2.27s]   svc feed   chr 9d410007-35d6-f4dd-ba60-e7bd8dc491c0 CharPropFlags(READ)
+[   2.27s]   svc feed   chr 9d410018-35d6-f4dd-ba60-e7bd8dc491c0 CharPropFlags(WRITE_WITHOUT_RESPONSE)
+[   2.27s]   svc feed   chr 9d410019-35d6-f4dd-ba60-e7bd8dc491c0 CharPropFlags(NOTIFY)
+[   2.33s] INFO serial (2a25) = [ff, ff, ff, ff, ff, ff, ff, ff, ff, ff, ff, ff, ff, bf, c3, bf, c3, bf, c3, bf, c3, bf, c3, bf, c3, bf] '..........................'
+[   2.36s] INFO firmware (2a26) = [42, 20, 32, 2e, 36, 2e, 37] 'B 2.6.7'
+[   2.38s] INFO hardware (2a27) = [48, 20, 31, 2e, 30, 2e, 33, 20, 41, 30, 31] 'H 1.0.3 A01'
+[   2.40s] INFO manufacturer (2a29) = [55, 50, 52, 49, 47, 48, 54] 'UPRIGHT'
+[   2.41s] READ GENERAL_SETTING (byte3 = mode) (bab3) = [07, 00, 00, 01, 01, 01, 01, 08, 00, 00, 00, 00]
+[   2.43s] READ VIBRATION_STATUS (bab5) = [00, 00]
+[   2.44s] READ delay block (bab2) = [05, 96, 00, 04, 23, 02, 64, 00, 64, 00, 06, 00, 04, 14, 00]
+[   2.46s] READ CALIBRATION_ACK (bac2) = [02, 08, 01, 9e, 01, 54, 00, 00, fc, ff, fa, ff]
+[   2.47s] READ POSTURE (bac3) = [00, 00, 00]
+[   2.49s] READ ANGLE (bac4) = [56, 01, cd, ff, dc, ff]
+[   2.51s] subscribed to bac3
+[   2.52s] subscribed to bac4
+[   2.54s] subscribed to bac2
+[   2.56s] subscribed to bad1
+[   2.57s] subscribed to bad2
+[   2.59s] subscribed to bab5
+[   2.60s] subscribed to bac5
+
+  commands: cal | scal | r XXXX | s XXXX | dump | q
+
+[   2.61s] RATE/5s none
+[   2.65s] PWR battery [0c, 00, 00, 00, 00, 00] (100%) charging [00, 00, 00, 01, 01, 01] (off charger)
+[   3.11s] A   +34.4    -5.7    -3.9  posture ?
+[   3.61s] A   +34.5    -5.9    -4.3  posture ?
+[   4.11s] A   +34.4    -6.1    -4.3  posture ?
+[   4.65s] A   +34.4    -6.0    -4.2  posture ?
+[   5.12s] A   +34.7    -5.9    -4.1  posture ?
+[   5.61s] A   +34.6    -5.8    -4.0  posture ?
+[   6.11s] A   +34.8    -5.4    -3.7  posture ?
+[   6.61s] A   +34.9    -5.5    -3.8  posture ?
+[   7.11s] A   +34.8    -5.5    -3.8  posture ?
+[   7.65s] A   +34.8    -5.5    -3.8  posture ?
+[   7.65s] RATE/5s {"bac4": 320}
+[   8.11s] A   +34.9    -5.5    -3.9  posture ?
+[   8.61s] A   +35.0    -5.5    -3.9  posture ?
+[   9.11s] A   +35.0    -5.5    -3.8  posture ?
+[   9.61s] A   +35.1    -5.5    -3.8  posture ?
+[  10.11s] A   +35.0    -5.5    -3.9  posture ?
+[  10.61s] A   +35.0    -5.5    -3.8  posture ?
+[  11.11s] A   +35.0    -5.5    -3.9  posture ?
+[  11.64s] A   +35.0    -5.5    -3.8  posture ?
+[  12.11s] A   +35.0    -5.5    -3.8  posture ?
+[  12.61s] A   +35.1    -5.4    -3.8  posture ?
+[  12.61s] RATE/5s {"bac4": 320}
+[  13.11s] A   +35.2    -5.4    -3.8  posture ?
+[  13.62s] A   +35.2    -5.4    -3.9  posture ?
+[  14.12s] A   +35.2    -5.4    -3.8  posture ?
+[  14.62s] A   +35.2    -5.4    -3.8  posture ?
+[  15.12s] A   +35.2    -5.5    -3.9  posture ?
+[  15.62s] A   +35.2    -5.4    -3.7  posture ?
+[  16.11s] A   +34.3    -6.0    -4.3  posture ?
+[  16.61s] A   +34.3    -6.2    -4.3  posture ?
+[  17.11s] A   +33.4    -7.9    -5.5  posture ?
+[  17.61s] A   +28.5   -11.6    -6.5  posture ?
+[  17.61s] RATE/5s {"bac4": 320}
+[  18.11s] A   +27.8   -14.7    -7.6  posture ?
+[  18.61s] A   +32.7   -13.6    -8.2  posture ?
+[  19.11s] A   +33.0   -10.2    -6.6  posture ?
+[  19.62s] A   +32.0    -8.7    -5.6  posture ?
+[  20.12s] A   +32.0    -8.4    -5.2  posture ?
+[  20.52s] N bad2 [00, 00, 00, 01, 02, 01]
+[  20.65s] PWR battery [0c, 00, 00, 00, 00, 00] (100%) charging [00, 00, 00, 01, 02, 01] (off charger)
+[  20.65s] A   +32.4    -7.7    -4.9  posture ?
+[  21.12s] A   +32.1    -7.6    -4.9  posture ?
+[  21.62s] A   +31.8    -8.2    -5.1  posture ?
+[  22.12s] A   +31.8    -6.7    -3.6  posture ?
+[  22.62s] RATE/5s {"bac4": 321, "bad2": 1}
+[  22.62s] A   +32.3    -5.8    -3.8  posture ?
+[  23.11s] A   +32.2    -7.7    -5.2  posture ?
+[  23.61s] A   +32.1    -8.3    -5.2  posture ?
+[  24.11s] A   +31.6    -8.1    -5.0  posture ?
+[  24.61s] A   +31.6    -8.0    -5.1  posture ?
+[  25.11s] A   +31.8    -7.8    -4.8  posture ?
+[  25.64s] A   +31.9    -7.6    -4.8  posture ?
+[  26.11s] A   +31.9    -7.5    -4.7  posture ?
+[  26.61s] A   +32.2    -7.4    -4.7  posture ?
+[  27.11s] A   +32.3    -7.4    -4.7  posture ?
+[  27.61s] A   +32.0    -7.3    -4.6  posture ?
+[  27.61s] RATE/5s {"bac4": 320}
+[  28.12s] A   +32.0    -7.2    -4.5  posture ?
+[  28.62s] A   +31.9    -7.2    -4.5  posture ?
+[  29.12s] A   +32.0    -7.1    -4.5  posture ?
+[  29.65s] A   +32.0    -7.1    -4.5  posture ?
+[  30.11s] A   +32.0    -7.1    -4.4  posture ?
+[  30.61s] A   +32.1    -7.0    -4.4  posture ?
+[  31.12s] A   +32.1    -7.0    -4.4  posture ?
+[  31.61s] A   +31.9    -7.0    -4.3  posture ?
+[  32.11s] A   +31.9    -7.0    -4.4  posture ?
+[  32.61s] A   +31.9    -7.0    -4.4  posture ?
+[  32.61s] RATE/5s {"bac4": 319}
+[  33.11s] A   +31.9    -7.0    -4.4  posture ?
+[  33.62s] A   +32.2    -7.0    -4.4  posture ?
+[  34.12s] A   +32.1    -7.1    -4.4  posture ?
+[  34.65s] A   +32.0    -7.1    -4.4  posture ?
+[  35.11s] A   +31.9    -7.1    -4.4  posture ?
+[  35.61s] A   +31.9    -7.1    -4.4  posture ?
+[  36.11s] A   +31.9    -7.0    -4.4  posture ?
+[  36.64s] A   +31.9    -7.0    -4.4  posture ?
+[  37.11s] A   +31.9    -7.1    -4.3  posture ?
+[  37.61s] A   +35.2    -5.6    -3.3  posture ?
+[  37.61s] RATE/5s {"bac4": 320}
+[  38.05s] POSTURE -> SLOUCHING [01, 01, 00]
+[  38.11s] A   +44.0   -11.1   -12.4  posture S
+[  38.49s] POSTURE -> UPRIGHT [00, 00, 00]
+[  38.64s] A   +38.4   -11.1   -11.3  posture U
+[  39.11s] A   +30.4    -6.0    -1.9  posture U
+[  39.61s] A   +29.8    +2.0    +2.3  posture U
+[  40.11s] A   +30.9    +2.6    +0.8  posture U
+[  40.64s] A   +34.6    -0.8    -1.0  posture U
+[  41.12s] A   +38.2    -1.1    -0.6  posture U
+[  41.62s] A   +41.0    -0.2    -0.1  posture U
+[  41.67s] POSTURE -> SLOUCHING [01, 01, 00]
+[  42.12s] A   +44.7    +0.8    +0.3  posture S
+[  42.62s] A   +48.3    +0.7    +0.6  posture S
+[  42.62s] RATE/5s {"bac3": 3, "bac4": 320}
+[  43.12s] A   +51.2    +0.8    +0.5  posture S
+[  43.62s] A   +52.6    +0.3    +0.1  posture S
+[  44.12s] A   +54.7    +0.5    +0.6  posture S
+[  44.64s] A   +55.7    +1.1    +1.7  posture S
+[  45.12s] A   +55.5    +1.5    +2.4  posture S
+[  45.61s] A   +55.6    +1.8    +2.7  posture S
+[  46.11s] A   +55.7    +1.9    +2.9  posture S
+[  46.61s] A   +55.7    +2.0    +3.1  posture S
+[  47.11s] A   +55.4    +2.1    +3.2  posture S
+[  47.61s] A   +54.6    +2.1    +3.0  posture S
+[  47.61s] RATE/5s {"bac4": 320}
+[  48.11s] A   +53.2    +2.0    +2.7  posture S
+[  48.61s] A   +51.5    +1.8    +2.3  posture S
+[  49.12s] A   +50.0    +1.7    +2.1  posture S
+[  49.63s] A   +49.2    +1.6    +2.0  posture S
+[  50.12s] A   +47.7    +1.9    +2.1  posture S
+[  50.62s] A   +43.8    +1.7    +1.8  posture S
+[  50.85s] POSTURE -> UPRIGHT [00, 00, 00]
+[  51.12s] A   +38.7    +1.9    +1.7  posture U
+[  51.62s] A   +34.1    +2.1    +1.5  posture U
+[  52.12s] A   +31.1    +1.6    +0.9  posture U
+[  52.61s] A   +31.1    +1.7    +0.9  posture U
+[  52.61s] RATE/5s {"bac3": 1, "bac4": 320}
+[  53.11s] A   +30.9    +2.7    +1.3  posture U
+[  53.61s] A   +32.0    +0.4    -0.9  posture U
+[  54.12s] A   +34.7    +1.0    -0.6  posture U
+[  54.62s] A   +37.4    +3.4    +1.8  posture U
+[  55.12s] A   +41.0    +7.5    +5.8  posture U
+[  55.21s] POSTURE -> SLOUCHING [01, 01, 00]
+[  55.65s] A   +43.9   +12.4   +11.7  posture S
+[  56.12s] A   +46.6   +17.2   +18.3  posture S
+[  56.61s] A   +48.4   +21.1   +24.2  posture S
+[  57.11s] A   +49.1   +23.2   +26.9  posture S
+[  57.64s] A   +49.6   +24.4   +28.6  posture S
+[  57.64s] RATE/5s {"bac3": 1, "bac4": 321}
+[  58.11s] A   +49.8   +25.1   +29.4  posture S
+[  58.61s] A   +49.4   +25.5   +29.9  posture S
+[  59.11s] A   +48.0   +25.3   +29.2  posture S
+[  59.61s] A   +44.7   +24.4   +25.8  posture S
+[  59.98s] POSTURE -> UPRIGHT [00, 00, 00]
+[  60.11s] A   +40.4   +22.6   +21.7  posture U
+[  60.64s] A   +36.8   +19.9   +17.1  posture U
+[  61.11s] A   +35.1   +16.6   +12.3  posture U
+[  61.61s] A   +35.2   +11.6    +7.5  posture U
+[  62.11s] A   +33.9    +7.5    +4.5  posture U
+[  62.62s] A   +34.1    +5.7    +3.5  posture U
+[  62.62s] RATE/5s {"bac3": 1, "bac4": 320}
+[  63.11s] A   +33.7    +4.8    +2.8  posture U
+[  63.61s] A   +33.6    +4.4    +2.6  posture U
+[  64.11s] A   +33.4    +4.1    +2.3  posture U
+[  64.64s] A   +33.3    +3.1    +1.8  posture U
+[  65.11s] A   +33.3    +3.0    +1.8  posture U
+[  65.61s] A   +33.8    +3.1    +1.9  posture U
+[  66.11s] A   +36.9    +3.1    +2.2  posture U
+[  66.40s] POSTURE -> SLOUCHING [01, 01, 00]
+[  66.61s] A   +45.6    +3.3    +3.4  posture S
+[  67.11s] A   +55.1    +3.6    +5.4  posture S
+[  67.61s] A   +61.5    +4.5    +8.2  posture S
+[  67.61s] RATE/5s {"bac3": 1, "bac4": 319}
+[  68.11s] A   +63.2    +4.8    +9.5  posture S
+[  68.65s] A   +63.2    +4.5    +8.9  posture S
+[  69.12s] A   +63.2    +4.3    +8.4  posture S
+[  69.62s] A   +63.2    +4.2    +8.2  posture S
+[  70.12s] A   +63.3    +4.1    +8.1  posture S
+[  70.62s] A   +63.4    +4.1    +8.1  posture S
+[  71.11s] A   +63.5    +4.0    +8.0  posture S
+[  71.64s] A   +63.7    +4.0    +8.1  posture S
+[  72.11s] A   +63.6    +4.1    +8.3  posture S
+[  72.61s] A   +63.6    +4.0    +8.1  posture S
+[  72.61s] RATE/5s {"bac4": 321}
+[  73.11s] A   +63.6    +4.0    +8.1  posture S
+[  73.61s] A   +63.7    +4.0    +8.2  posture S
+[  74.11s] A   +63.8    +4.0    +8.2  posture S
+[  74.61s] A   +63.9    +4.0    +8.3  posture S
+[  75.11s] A   +63.9    +4.1    +8.3  posture S
+[  75.62s] A   +63.8    +4.1    +8.3  posture S
+[  76.12s] A   +63.8    +4.1    +8.2  posture S
+[  76.62s] A   +63.9    +4.1    +8.3  posture S
+[  77.12s] A   +64.1    +4.0    +8.3  posture S
+[  77.61s] RATE/5s {"bac4": 319}
+[  77.64s] A   +64.3    +4.0    +8.2  posture S
+[  78.11s] A   +64.5    +3.9    +8.3  posture S
+[  78.61s] A   +64.6    +4.0    +8.3  posture S
+[  79.11s] A   +64.6    +4.0    +8.4  posture S
+[  79.62s] A   +64.6    +4.0    +8.5  posture S
+[  80.12s] A   +64.7    +4.1    +8.8  posture S
+[  80.65s] A   +64.8    +4.1    +8.8  posture S
+[  81.12s] A   +64.8    +4.1    +8.7  posture S
+[  81.42s] POSTURE -> UPRIGHT [02, 01, 01]
+[  81.64s] A   +65.3    +1.0   +10.7  posture ?
+[  82.12s] A   +63.3   +12.6   +27.1  posture ?
+[  82.65s] RATE/5s {"bac3": 1, "bac4": 322}
+[  82.65s] A   +54.1   +10.2   +14.3  posture ?
+[  83.12s] A   +46.2    +4.4    +0.0  posture ?
+[  83.61s] A   +42.6    -8.4    -8.2  posture ?
+[  83.68s] POSTURE -> UPRIGHT [00, 00, 01]
+[  84.11s] A   +35.5    -5.3    -3.5  posture U
+[  84.61s] A   +30.4    +0.6    -0.2  posture U
+[  85.11s] A   +29.6    +0.2    +0.2  posture U
+[  85.61s] A   +30.0    +1.3    +0.6  posture U
+[  86.11s] A   +29.6    +1.3    +0.6  posture U
+[  86.61s] A   +29.9    +1.1    +0.5  posture U
+[  87.11s] A   +29.3    +1.8    +0.8  posture U
+[  87.62s] A   +29.3    +2.4    +1.3  posture U
+[  87.62s] RATE/5s {"bac3": 2, "bac4": 319}
+[  88.12s] A   +29.1    +2.6    +1.3  posture U
+[  88.65s] A   +29.6    +2.6    +1.3  posture U
+[  89.12s] A   +29.8    +2.9    +1.6  posture U
+[  89.65s] A   +29.7    +3.0    +1.7  posture U
+[  90.12s] A   +29.6    +3.1    +1.7  posture U
+[  90.64s] A   +29.6    +3.1    +1.6  posture U
+[  91.12s] A   +29.6    +3.4    +1.6  posture U
+[  91.61s] A   +29.0    +5.6    +2.6  posture U
+[  92.11s] A   +28.9   +10.8    +5.2  posture U
+[  92.65s] RATE/5s {"bac4": 320}
+[  92.65s] A   +30.1   +17.1    +9.6  posture U
+[  93.11s] A   +31.7   +24.0   +14.9  posture U
+[  93.61s] A   +33.1   +28.6   +19.5  posture U
+[  94.11s] A   +33.9   +31.4   +22.4  posture U
+[  94.64s] A   +34.5   +33.0   +24.2  posture U
+[  95.11s] A   +34.9   +33.8   +25.1  posture U
+[  95.61s] A   +35.6   +34.3   +25.9  posture U
+[  96.11s] A   +36.5   +34.7   +27.3  posture U
+[  96.61s] A   +36.9   +35.1   +27.9  posture U
+[  97.11s] A   +37.0   +35.2   +28.2  posture U
+[  97.62s] A   +37.1   +35.3   +28.3  posture U
+[  97.62s] RATE/5s {"bac4": 320}
+[  98.12s] A   +37.1   +35.4   +28.4  posture U
+[  98.62s] A   +37.3   +35.5   +28.6  posture U
+[  99.12s] A   +37.5   +35.4   +28.7  posture U
+[  99.61s] A   +37.5   +35.3   +28.6  posture U
+[ 100.11s] A   +37.5   +35.4   +28.7  posture U
+[ 100.61s] A   +37.7   +35.4   +28.8  posture U
+[ 101.11s] A   +38.0   +35.4   +29.1  posture U
+[ 101.61s] A   +38.1   +35.3   +29.2  posture U
+[ 102.12s] A   +38.3   +35.3   +29.3  posture U
+[ 102.65s] RATE/5s {"bac4": 322}
+[ 102.65s] A   +38.2   +35.3   +29.3  posture U
+[ 103.12s] A   +38.3   +35.2   +29.2  posture U
+[ 103.65s] A   +38.4   +35.1   +29.2  posture U
+[ 104.11s] A   +38.4   +35.1   +29.4  posture U
+[ 104.61s] A   +38.4   +35.3   +29.4  posture U
+[ 105.11s] A   +38.4   +35.3   +29.3  posture U
+[ 105.61s] A   +38.5   +35.2   +29.4  posture U
+[ 106.11s] A   +38.6   +35.1   +29.3  posture U
+[ 106.61s] A   +38.5   +35.0   +29.2  posture U
+[ 107.12s] A   +38.6   +35.0   +29.2  posture U
+[ 107.62s] A   +38.7   +34.9   +29.3  posture U
+[ 107.65s] RATE/5s {"bac4": 318}
+[ 108.12s] A   +38.7   +34.9   +29.3  posture U
+[ 108.62s] A   +38.7   +35.0   +29.3  posture U
+[ 109.11s] A   +38.8   +35.0   +29.4  posture U
+[ 109.61s] A   +38.8   +35.0   +29.5  posture U
+[ 110.11s] A   +38.7   +35.0   +29.4  posture U
+[ 110.61s] A   +38.8   +35.0   +29.5  posture U
+[ 111.11s] A   +38.9   +35.0   +29.5  posture U
+[ 111.61s] A   +38.9   +35.0   +29.5  posture U
+[ 112.12s] A   +39.0   +35.0   +29.6  posture U
+[ 112.61s] A   +39.1   +35.1   +29.8  posture U
+[ 112.61s] RATE/5s {"bac4": 319}
+[ 113.12s] A   +39.1   +35.1   +29.8  posture U
+[ 113.64s] A   +39.3   +35.1   +30.2  posture U
+[ 114.12s] A   +40.0   +33.4   +29.5  posture U
+[ 114.62s] A   +39.8   +28.1   +25.5  posture U
+[ 115.12s] A   +37.8   +21.2   +17.0  posture U
+[ 115.62s] A   +37.4    +9.6    +7.8  posture U
+[ 116.11s] A   +37.9    +4.9    +2.9  posture U
+[ 116.64s] A   +40.8    +2.3    +1.7  posture U
+[ 117.11s] A   +41.0    +4.1    +3.6  posture U
+[ 117.35s] POSTURE -> SLOUCHING [01, 01, 00]
+[ 117.64s] A   +42.0    +4.6    +3.6  posture S
+[ 117.64s] RATE/5s {"bac3": 1, "bac4": 320}
+[ 118.11s] A   +42.2    +3.4    +3.0  posture S
+[ 118.65s] A   +42.3    +3.7    +3.1  posture S
+[ 119.11s] A   +42.3    +2.6    +2.0  posture S
+[ 119.62s] A   +42.6    +2.7    +2.2  posture S
+[ 120.12s] A   +42.9    +3.3    +2.8  posture S
+[ 120.62s] A   +43.0    +3.4    +3.1  posture S
+[ 121.11s] A   +43.2    +3.8    +3.5  posture S
+[ 121.62s] A   +43.3    +4.6    +4.5  posture S
+[ 122.11s] A   +43.7    +4.6    +4.2  posture S
+[ 122.61s] A   +43.8    +4.5    +4.3  posture S
+[ 122.61s] RATE/5s {"bac4": 320}
+[ 123.11s] A   +44.1    +4.4    +4.2  posture S
+[ 123.61s] A   +43.9    +4.4    +4.1  posture S
+[ 124.11s] A   +43.9    +4.4    +4.3  posture S
+[ 124.64s] A   +43.8    +4.8    +4.6  posture S
+[ 125.12s] A   +43.8    +4.4    +4.3  posture S
+[ 125.62s] A   +42.7    +5.4    +5.1  posture S
+[ 125.81s] POSTURE -> UPRIGHT [00, 00, 00]
+[ 126.12s] A   +37.8    +7.9    +7.5  posture U
+[ 126.62s] A   +35.2    +4.7    +4.0  posture U
+[ 127.11s] A   +36.5    +2.2    +1.3  posture U
+[ 127.61s] RATE/5s {"bac3": 1, "bac4": 320}
+[ 127.61s] A   +38.4    +3.0    +2.0  posture U
+[ 128.11s] A   +37.0    +3.3    +2.6  posture U
+[ 128.61s] A   +35.4    +3.8    +2.1  posture U
+[ 129.12s] A   +37.7    +1.3    +0.2  posture U
+[ 129.62s] A   +39.2    +0.6    +0.3  posture U
+[ 130.11s] A   +38.0    +0.0    +0.2  posture U
+[ 130.64s] A   +37.5    +1.8    +1.3  posture U
+[ 131.11s] A   +37.4    +1.8    +1.4  posture U
+[ 131.61s] A   +37.2    +2.9    +2.6  posture U
+[ 132.11s] A   +37.2    +3.6    +2.6  posture U
+[ 132.61s] A   +37.2    +2.7    +1.9  posture U
+[ 132.61s] RATE/5s {"bac4": 320}
+[ 133.12s] A   +37.5    +2.3    +1.7  posture U
+[ 133.65s] A   +37.2    +2.1    +1.5  posture U
+[ 134.12s] A   +36.8    +2.2    +1.6  posture U
+[ 134.61s] A   +36.8    +2.2    +1.6  posture U
+[ 135.12s] A   +36.7    +2.2    +1.6  posture U
+[ 135.61s] A   +36.8    +2.2    +1.6  posture U
+[ 136.11s] A   +37.3    +2.0    +1.4  posture U
+[ 136.61s] A   +37.2    +1.9    +1.4  posture U
+[ 137.11s] A   +36.9    +2.0    +1.5  posture U
+[ 137.62s] A   +36.8    +2.1    +1.6  posture U
+[ 137.62s] RATE/5s {"bac4": 321}
+[ 138.12s] A   +36.8    +2.1    +1.5  posture U
+[ 138.62s] A   +36.7    +2.1    +1.5  posture U
+[ 139.11s] A   +37.2    +3.0    +2.8  posture U
+[ 139.61s] A   +37.0    +2.9    +2.0  posture U
+[ 140.11s] A   +37.0    +2.4    +1.7  posture U
+[ 140.61s] A   +37.1    +2.2    +2.3  posture U
+[ 141.11s] A   +37.4    +0.3    +0.0  posture U
+[ 141.66s] A   +37.6    -1.1    -1.0  posture U
+[ 142.12s] A   +37.9    -1.5    -1.3  posture U
+[ 142.62s] A   +37.8    -1.5    -1.4  posture U
+[ 142.62s] RATE/5s {"bac4": 319}
+[ 143.12s] A   +37.9    -2.0    -1.7  posture U
+[ 143.63s] A   +38.1    -2.0    -1.5  posture U
+[ 144.12s] A   +37.6    -1.9    -1.4  posture U
+[ 144.62s] A   +37.6    -1.8    -1.5  posture U
+[ 145.12s] A   +38.1    -1.9    -1.5  posture U
+[ 145.62s] A   +38.1    -1.8    -1.4  posture U
+[ 146.11s] A   +38.4    -1.8    -1.4  posture U
+[ 146.64s] A   +39.3    -2.1    -1.8  posture U
+[ 147.12s] A   +39.8    -2.2    -1.8  posture U
+[ 147.62s] A   +39.9    -2.3    -2.0  posture U
+[ 147.62s] RATE/5s {"bac4": 320}
+[ 148.12s] A   +40.0    -2.3    -2.0  posture U
+[ 148.64s] A   +40.1    -2.4    -2.1  posture U
+[ 149.11s] A   +40.2    -2.4    -2.1  posture U
+[ 149.61s] A   +40.2    -2.4    -2.1  posture U
+[ 150.11s] A   +40.3    -2.4    -2.0  posture U
+[ 150.61s] A   +40.3    -2.4    -2.0  posture U
+[ 151.11s] A   +39.3    -2.3    -1.8  posture U
+[ 151.64s] A   +38.8    -2.5    -2.0  posture U
+[ 152.12s] A   +39.1    -2.6    -2.1  posture U
+[ 152.62s] A   +39.3    -2.6    -2.2  posture U
+[ 152.62s] RATE/5s {"bac4": 321}
+[ 153.12s] A   +38.0    -2.5    -2.1  posture U
+[ 153.62s] A   +38.1    -2.8    -2.6  posture U
+[ 154.12s] A   +38.2    -3.0    -2.2  posture U
+[ 154.61s] A   +38.0    -2.7    -2.1  posture U
+[ 155.11s] A   +39.6    -1.5    -0.7  posture U
+[ 155.61s] A   +39.7    -1.8    -1.1  posture U
+[ 155.84s] POSTURE -> SLOUCHING [01, 01, 00]
+[ 156.11s] A   +43.2    -2.4    -2.9  posture S
+[ 156.62s] A   +45.4    -3.1    -2.7  posture S
+[ 157.11s] A   +43.5    -2.8    -3.4  posture S
+[ 157.45s] POSTURE -> UPRIGHT [00, 00, 00]
+[ 157.62s] A   +40.9    -4.6    -4.0  posture U
+[ 157.62s] RATE/5s {"bac3": 2, "bac4": 319}
+[ 158.12s] A   +40.8    -4.4    -3.7  posture U
+[ 158.61s] A   +40.6    -3.9    -3.5  posture U
+[ 159.11s] A   +40.9    -3.4    -2.9  posture U
+[ 159.61s] A   +41.1    -3.0    -2.6  posture U
+[ 159.95s] POSTURE -> SLOUCHING [01, 01, 00]
+[ 160.11s] A   +41.8    -2.7    -2.3  posture S
+[ 160.64s] A   +42.9    -2.2    -2.1  posture S
+[ 161.11s] A   +42.7    -1.9    -1.4  posture S
+[ 161.51s] POSTURE -> UPRIGHT [00, 00, 00]
+[ 161.61s] A   +40.7    -1.6    -2.2  posture U
+[ 162.12s] A   +36.7    -2.5    -1.8  posture U
+[ 162.62s] A   +39.0    -2.1    -1.7  posture U
+[ 162.62s] RATE/5s {"bac3": 2, "bac4": 320}
+[ 162.90s] POSTURE -> SLOUCHING [01, 01, 00]
+[ 163.12s] A   +42.0    +0.5    +0.4  posture S
+[ 163.29s] POSTURE -> UPRIGHT [00, 00, 00]
+[ 163.62s] A   +39.5    +0.3    +0.2  posture U
+[ 164.12s] A   +38.3    +0.7    +0.2  posture U
+[ 164.62s] A   +33.5    +0.8    +0.1  posture U
+[ 165.12s] A   +29.9    +3.4    +2.4  posture U
+[ 165.65s] A   +30.5    +6.5    +4.6  posture U
+[ 166.11s] A   +36.1    +7.3    +5.3  posture U
+[ 166.61s] A   +38.6    +5.4    +4.3  posture U
+[ 167.12s] A   +38.0    +1.7    +0.6  posture U
+[ 167.62s] A   +37.3    -1.3    -1.1  posture U
+[ 167.62s] RATE/5s {"bac3": 2, "bac4": 321}
+[ 168.12s] A   +38.6    -1.5    -1.1  posture U
+[ 168.65s] A   +39.1    -1.6    -0.4  posture U
+[ 169.11s] A   +39.4    -1.5    -1.3  posture U
+[ 169.61s] A   +38.5    -1.7    -1.6  posture U
+[ 170.11s] A   +38.4    -2.5    -2.0  posture U
+[ 170.61s] A   +38.7    -2.0    -1.5  posture U
+[ 171.11s] A   +38.5    -2.1    -1.5  posture U
+[ 171.61s] A   +37.7    -1.9    -1.5  posture U
+[ 172.11s] A   +37.4    -2.1    -1.6  posture U
+[ 172.66s] RATE/5s {"bac4": 321}
+[ 172.66s] A   +38.1    -2.2    -1.1  posture U
+[ 173.11s] A   +38.7    -2.1    -1.7  posture U
+[ 173.61s] A   +38.8    -2.5    -2.0  posture U
+[ 174.11s] A   +38.9    -2.7    -2.1  posture U
+[ 174.62s] A   +39.2    -2.7    -2.3  posture U
+[ 175.12s] A   +39.2    -2.8    -2.2  posture U
+[ 175.62s] A   +39.0    -2.7    -2.1  posture U
+[ 176.12s] A   +39.0    -2.6    -2.1  posture U
+[ 176.61s] A   +39.0    -2.5    -2.0  posture U
+[ 177.12s] A   +39.1    -2.5    -2.0  posture U
+[ 177.66s] A   +39.1    -2.5    -2.0  posture U
+[ 177.66s] RATE/5s {"bac4": 318}
+[ 178.11s] A   +39.0    -2.3    -1.9  posture U
+[ 178.64s] A   +38.6    -2.4    -1.9  posture U
+[ 179.11s] A   +38.3    -2.1    -1.6  posture U
+[ 179.62s] A   +38.4    -2.1    -1.6  posture U
+[ 180.12s] A   +38.4    -2.0    -1.5  posture U
+[ 180.65s] A   +38.5    -2.1    -1.7  posture U
+[ 181.11s] A   +38.6    -2.1    -1.7  posture U
+[ 181.64s] A   +38.8    -2.3    -1.8  posture U
+[ 182.11s] A   +39.0    -2.3    -1.9  posture U
+[ 182.64s] RATE/5s {"bac4": 321}
+[ 182.64s] A   +39.0    -2.4    -2.0  posture U
+[ 183.11s] A   +39.0    -2.4    -1.9  posture U
+[ 183.61s] A   +39.0    -2.4    -1.9  posture U
+[ 184.11s] A   +39.0    -2.3    -1.9  posture U
+[ 184.62s] A   +38.9    -2.4    -1.9  posture U
+[ 185.12s] A   +39.0    -2.0    +0.6  posture U
+[ 185.66s] A   +34.4    +0.1    +1.1  posture U
+[ 186.11s] POSTURE -> SLOUCHING [01, 01, 00]
+[ 186.12s] A   +41.6    +0.2    -2.9  posture S
+[ 186.69s] A   +41.9    -1.6    -1.0  posture S
+[ 187.11s] A   +43.5    +0.8    +1.5  posture S
+[ 187.61s] RATE/5s {"bac3": 1, "bac4": 318}
+[ 187.68s] A   +44.1    +3.4    +3.2  posture S
+[ 188.12s] A   +43.7    +3.2    +3.1  posture S
+[ 188.62s] A   +43.7    +3.3    +3.2  posture S
+[ 189.11s] A   +43.8    +3.3    +3.2  posture S
+[ 189.61s] A   +43.9    +3.4    +3.2  posture S
+[ 190.12s] A   +44.6    +4.3    +5.1  posture S
+[ 190.62s] A   +44.2    +6.4    +6.2  posture S
+[ 191.12s] A   +44.5    +6.9    +6.9  posture S
+[ 191.61s] A   +46.2    +5.0    +4.9  posture S
+[ 192.11s] A   +46.7    +4.4    +4.7  posture S
+[ 192.61s] RATE/5s {"bac4": 321}
+[ 192.65s] A   +46.3    +4.4    +4.7  posture S
+[ 193.11s] A   +44.6    +4.8    +4.7  posture S
+[ 193.61s] A   +43.4    +3.0    +2.8  posture S
+[ 194.11s] A   +43.8    +3.2    +3.1  posture S
+[ 194.61s] A   +43.9    +3.3    +3.1  posture S
+[ 195.11s] A   +45.7    +3.8    +4.2  posture S
+[ 195.61s] A   +45.8    +4.5    +4.7  posture S
+[ 196.11s] A   +45.8    +4.5    +4.6  posture S
+[ 196.64s] A   +45.7    +4.5    +4.6  posture S
+[ 197.12s] A   +45.7    +4.5    +4.6  posture S
+[ 197.65s] A   +45.8    +4.5    +4.7  posture S
+[ 197.65s] RATE/5s {"bac4": 321}
+[ 197.90s] CAL angles before = [45.7, 4.6, 4.7]; bac2 before = Some([02, 08, 01, 9e, 01, 54, 00, 00, fc, ff, fa, ff])
+[ 197.93s] CAL wrote [00] to bac1 (START_CALIB), write acknowledged
+[ 197.94s] N bac2 [00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00] (+0.02s after cal write)
+[ 197.94s] POSTURE -> UPRIGHT [00, 00, 00]
+[ 197.95s] N bac2 [01, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00] (+0.04s after cal write)
+[ 198.12s] A  +133.2    -9.1  -170.2  posture U
+[ 198.66s] A   +46.5    +0.0    +0.0  posture U
+[ 198.66s] CAL +500ms: angles [46.5, 0.0, 0.0], posture U, bac2 = Some([01, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00])
+[ 199.12s] A   +46.1    -0.2    -0.2  posture U
+[ 199.12s] CAL +1000ms: angles [46.1, -0.2, -0.2], posture U, bac2 = Some([01, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00])
+[ 199.62s] A   +46.0    -0.4    -0.5  posture U
+[ 199.68s] N bac2 [02, ce, 01, 64, 02, 1a, 01, 00, fe, ff, fe, ff] (+1.76s after cal write)
+[ 199.68s] N bab5 [00, 00] (+1.76s after cal write)
+[ 200.11s] A   +45.8    -0.6    -0.6  posture U
+[ 200.11s] CAL +2000ms: angles [45.8, -0.6, -0.6], posture U, bac2 = Some([02, ce, 01, 64, 02, 1a, 01, 00, fe, ff, fe, ff])
+[ 200.61s] A   +45.4    -0.5    -0.5  posture U
+[ 201.11s] A   +45.2    -0.4    -0.4  posture U
+[ 201.61s] A   +45.1    -0.4    -0.5  posture U
+[ 202.11s] A   +45.3    -0.5    -0.5  posture U
+[ 202.11s] CAL +4000ms: angles [45.3, -0.5, -0.5], posture U, bac2 = Some([02, ce, 01, 64, 02, 1a, 01, 00, fe, ff, fe, ff])
+[ 202.62s] RATE/5s {"bab5": 1, "bac2": 3, "bac3": 1, "bac4": 321}
+[ 202.62s] A   +45.7    -0.5    -0.6  posture U
+[ 203.12s] A   +45.8    -0.6    -0.7  posture U
+[ 203.65s] A   +45.5    -0.5    -0.5  posture U
+[ 204.11s] A   +45.5    -0.4    -0.4  posture U
+[ 204.61s] A   +47.7    +0.1    +0.2  posture U
+[ 205.11s] A   +54.5    +2.8    +3.9  posture U
+[ 205.65s] A   +61.2    +5.2    +9.7  posture U
+[ 205.67s] POSTURE -> SLOUCHING [01, 01, 00]
+[ 206.11s] A   +66.7    +6.9   +15.1  posture S
+[ 206.11s] CAL +8000ms: angles [66.7, 6.9, 15.1], posture S, bac2 = Some([02, ce, 01, 64, 02, 1a, 01, 00, fe, ff, fe, ff])
+[ 206.61s] A   +68.0    +7.1   +17.1  posture S
+[ 207.11s] A   +68.3    +7.1   +17.3  posture S
+[ 207.62s] A   +68.7    +7.2   +18.0  posture S
+[ 207.62s] RATE/5s {"bac3": 1, "bac4": 320}
+[ 208.11s] A   +68.1    +7.4   +18.7  posture S
+[ 208.55s] POSTURE -> UPRIGHT [00, 00, 00]
+[ 208.65s] A   +60.0    +6.0   +10.8  posture U
+[ 209.12s] A   +48.2    +2.1    +1.7  posture U
+[ 209.61s] A   +37.8    -2.4    -2.5  posture U
+[ 210.12s] A   +36.3    -4.9    -3.5  posture U
+[ 210.66s] A   +42.2    -3.4    -2.9  posture U
+[ 211.12s] A   +43.5    -2.0    -1.7  posture U
+[ 211.61s] A   +43.6    -1.5    -1.5  posture U
+[ 212.12s] A   +44.0    -1.3    -1.3  posture U
+[ 212.64s] A   +44.1    -1.2    -1.2  posture U
+[ 212.64s] RATE/5s {"bac3": 1, "bac4": 321}
+[ 213.11s] A   +44.0    -1.3    -1.2  posture U
+[ 213.61s] A   +44.0    -1.2    -1.2  posture U
+[ 214.11s] A   +43.9    -1.2    -1.1  posture U
+[ 214.65s] A   +43.9    -1.2    -1.1  posture U
+[ 215.11s] A   +44.2    -1.2    -1.2  posture U
+[ 215.62s] A   +44.4    -1.1    -1.1  posture U
+[ 216.12s] A   +44.4    -1.1    -1.0  posture U
+[ 216.62s] A   +44.3    -1.0    -1.0  posture U
+[ 217.12s] A   +44.3    -1.0    -0.9  posture U
+[ 217.62s] A   +44.4    -1.0    -0.9  posture U
+[ 217.62s] RATE/5s {"bac4": 319}
+[ 218.11s] A   +44.4    -1.0    -0.9  posture U
+[ 218.62s] A   +44.4    -1.0    -1.0  posture U
+[ 219.11s] A   +44.4    -1.0    -1.0  posture U
+[ 219.64s] A   +44.4    -1.1    -1.0  posture U
+[ 220.11s] A   +44.5    -1.1    -1.0  posture U
+[ 220.62s] A   +44.4    -1.0    -1.0  posture U
+[ 221.12s] A   +44.3    -1.0    -0.9  posture U
+[ 221.62s] A   +44.3    -1.0    -1.0  posture U
+[ 222.11s] A   +44.2    -1.0    -1.0  posture U
+[ 222.61s] A   +44.3    -1.0    -1.0  posture U
+[ 222.61s] RATE/5s {"bac4": 320}
+[ 223.11s] A   +44.5    -1.0    -1.0  posture U
+[ 223.61s] A   +44.9    -1.1    -1.0  posture U
+[ 224.12s] A   +50.6    -0.5    -0.3  posture U
+[ 224.64s] A   +55.0    +1.0    +1.0  posture U
+[ 225.11s] A   +49.9    +0.8    +1.0  posture U
+[ 225.62s] A   +44.3    -2.1    -2.3  posture U
+[ 226.12s] A   +43.1    -3.5    -3.3  posture U
+[ 226.62s] A   +41.9    -4.5    -4.0  posture U
+[ 227.12s] A   +43.0    -4.3    -4.1  posture U
+[ 227.61s] A   +43.6    -4.2    -4.1  posture U
+[ 227.67s] RATE/5s {"bac4": 320}
+[ 228.11s] A   +43.8    -4.1    -4.0  posture U
+[ 228.61s] A   +43.4    -4.2    -3.9  posture U
+[ 229.11s] A   +43.3    -4.2    -3.9  posture U
+[ 229.61s] A   +43.3    -4.0    -3.8  posture U
+[ 230.11s] A   +45.8    -3.7    -3.8  posture U
+[ 230.64s] A   +45.0    -4.2    -4.2  posture U
+[ 231.12s] A   +42.5    -4.1    -4.1  posture U
+[ 231.62s] A   +42.8    -5.1    -4.7  posture U
+[ 232.12s] A   +43.5    -4.6    -4.3  posture U
+[ 232.62s] A   +43.6    -4.2    -4.0  posture U
+[ 232.62s] RATE/5s {"bac4": 320}
+[ 233.12s] A   +43.6    -4.1    -3.9  posture U
+[ 233.64s] A   +43.6    -4.0    -3.8  posture U
+[ 234.12s] A   +43.7    -3.9    -3.7  posture U
+[ 234.62s] A   +43.7    -3.9    -3.7  posture U
+[ 235.11s] A   +44.0    -3.8    -3.7  posture U
+[ 235.61s] A   +44.2    -3.8    -3.7  posture U
+[ 236.11s] A   +43.7    -3.8    -3.6  posture U
+[ 236.61s] A   +43.4    -3.7    -3.6  posture U
+[ 237.11s] A   +43.3    -3.9    -3.6  posture U
+[ 237.66s] A   +43.3    -3.8    -3.6  posture U
+[ 237.66s] RATE/5s {"bac4": 321}
+[ 238.11s] A   +43.3    -3.8    -3.6  posture U
+[ 238.62s] A   +43.4    -3.8    -3.6  posture U
+[ 239.12s] A   +43.5    -3.9    -3.7  posture U
+[ 239.66s] A   +43.6    -3.9    -3.7  posture U
+[ 240.12s] A   +43.5    -3.6    -3.2  posture U
+[ 240.66s] A   +43.8    -3.0    -2.8  posture U
+[ 241.12s] A   +43.8    -2.9    -2.7  posture U
+[ 241.62s] A   +44.0    -3.1    -3.2  posture U
+[ 242.12s] A   +44.2    -2.5    -2.5  posture U
+[ 242.62s] A   +44.3    -2.1    -2.1  posture U
+[ 242.62s] RATE/5s {"bac4": 319}
+[ 243.12s] A   +44.3    -2.1    -2.1  posture U
+[ 243.66s] A   +44.6    -2.1    -2.0  posture U
+[ 244.12s] A   +44.4    -2.0    -2.1  posture U
+[ 244.62s] A   +44.7    -1.8    -1.8  posture U
+[ 245.12s] A   +45.2    -2.5    -1.3  posture U
+[ 245.65s] A   +45.3    +1.1    -0.1  posture U
+[ 246.12s] A   +44.5    -2.5    -3.4  posture U
+[ 246.61s] A   +44.0    -4.0    -3.8  posture U
+[ 247.11s] A   +43.6    -3.8    -3.7  posture U
+[ 247.62s] A   +43.7    -3.7    -3.6  posture U
+[ 247.65s] RATE/5s {"bac4": 320}
+[ 248.12s] A   +43.5    -3.9    -3.7  posture U
+[ 248.62s] A   +43.6    -3.8    -3.7  posture U
+[ 249.12s] A   +43.9    -3.8    -3.7  posture U
+[ 249.61s] A   +43.8    -3.7    -3.6  posture U
+[ 250.11s] A   +43.8    -3.7    -3.6  posture U
+[ 250.61s] A   +43.8    -3.8    -3.7  posture U
+[ 251.11s] A   +43.7    -3.9    -3.7  posture U
+[ 251.61s] A   +43.7    -3.9    -3.7  posture U
+[ 252.11s] A   +43.8    -3.8    -3.7  posture U
+[ 252.61s] A   +43.9    -3.8    -3.7  posture U
+[ 252.61s] RATE/5s {"bac4": 320}
+[ 253.11s] A   +44.3    -3.8    -3.8  posture U
+[ 253.61s] A   +44.3    -4.0    -3.9  posture U
+[ 254.12s] A   +43.9    -3.9    -3.8  posture U
+[ 254.62s] A   +43.9    -3.9    -3.8  posture U
+[ 255.12s] A   +43.9    -3.8    -3.7  posture U
+[ 255.62s] A   +43.9    -3.8    -3.7  posture U
+[ 256.12s] A   +43.8    -3.8    -3.7  posture U
+[ 256.65s] A   +43.9    -3.5    -4.0  posture U
+[ 257.12s] A   +37.6    -6.8    -5.8  posture U
+[ 257.61s] A   +37.1    -5.4    -3.5  posture U
+[ 257.68s] RATE/5s {"bac4": 320}
+[ 258.12s] A   +32.6    -5.2    -4.0  posture U
+[ 258.66s] A   +27.1   -11.3    -5.9  posture U
+[ 259.12s] A   +28.6    -8.9    -4.7  posture U
+[ 259.62s] A   +27.8    -7.2    -2.3  posture U
+[ 260.11s] A   +25.9    -8.2    -3.9  posture U
+[ 260.61s] A   +24.4   -13.6    -6.4  posture U
+[ 261.11s] A   +25.0   -14.5    -6.9  posture U
+[ 261.58s] CAL angles before = [24.9, -14.8, -7.0]; bac2 before = Some([02, ce, 01, 64, 02, 1a, 01, 00, fe, ff, fe, ff])
+[ 261.61s] CAL wrote [00] to bac1 (START_CALIB), write acknowledged
+[ 261.61s] A   +24.9   -14.8    -7.0  posture U
+[ 261.66s] N bac2 [00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00] (+0.06s after cal write)
+[ 261.66s] N bac2 [01, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00] (+0.06s after cal write)
+[ 262.11s] A  +154.2    -4.6  -178.0  posture U
+[ 262.11s] CAL +500ms: angles [154.2, -4.6, -178.0], posture U, bac2 = Some([01, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00])
+[ 262.64s] RATE/5s {"bac2": 2, "bac3": 1, "bac4": 322}
+[ 262.64s] A   +25.8    -1.2    -0.6  posture U
+[ 262.64s] CAL +1000ms: angles [25.8, -1.2, -0.6], posture U, bac2 = Some([01, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00, 00])
+[ 263.11s] A   +25.6    -0.8    -0.3  posture U
+[ 263.32s] N bac2 [02, 01, 01, 97, 01, 4d, 00, 00, f5, ff, fb, ff] (+1.72s after cal write)
+[ 263.32s] N bab5 [00, 00] (+1.73s after cal write)
+[ 263.64s] A   +25.4    -0.3    -0.1  posture U
+[ 263.64s] CAL +2000ms: angles [25.4, -0.3, -0.1], posture U, bac2 = Some([02, 01, 01, 97, 01, 4d, 00, 00, f5, ff, fb, ff])
+[ 264.11s] A   +25.5    +0.0    +0.0  posture U
+[ 264.61s] A   +25.3    +0.1    +0.0  posture U
+[ 265.12s] A   +25.2    +0.2    +0.1  posture U
+[ 265.62s] A   +25.2    +0.3    +0.1  posture U
+[ 265.62s] CAL +4000ms: angles [25.2, 0.3, 0.1], posture U, bac2 = Some([02, 01, 01, 97, 01, 4d, 00, 00, f5, ff, fb, ff])
+[ 266.12s] A   +25.2    +0.4    +0.2  posture U
+[ 266.62s] A   +25.4    +0.4    +0.2  posture U
+[ 267.11s] A   +25.6    +0.4    +0.1  posture U
+[ 267.62s] A   +25.5    +0.4    +0.2  posture U
+[ 267.65s] RATE/5s {"bab5": 1, "bac2": 1, "bac4": 322}
+[ 268.12s] A   +25.4    +0.6    +0.3  posture U
+[ 268.61s] A   +25.5    +0.7    +0.3  posture U
+[ 269.11s] A   +25.5    +0.8    +0.4  posture U
+[ 269.61s] A   +25.6    +0.8    +0.4  posture U
+[ 269.61s] CAL +8000ms: angles [25.6, 0.8, 0.4], posture U, bac2 = Some([02, 01, 01, 97, 01, 4d, 00, 00, f5, ff, fb, ff])
+[ 270.11s] A   +25.6    +0.8    +0.4  posture U
+[ 270.61s] A   +25.8    +0.9    +0.4  posture U
+[ 271.11s] A   +25.8    +0.9    +0.3  posture U
+[ 271.64s] A   +26.3    +0.3    +0.0  posture U
+[ 272.11s] A   +26.9    +1.6    +0.8  posture U
+[ 272.61s] A   +26.1    +2.0    +0.9  posture U
+[ 272.61s] RATE/5s {"bac4": 317}
+[ 273.11s] A   +26.8    +2.7    +1.2  posture U
+[ 273.61s] A   +27.0    +3.0    +1.5  posture U
+[ 274.12s] A   +27.2    +3.2    +1.8  posture U
+[ 274.62s] A   +27.4    +3.2    +2.0  posture U
+[ 275.12s] A   +26.5    +2.4    +1.0  posture U
+[ 275.61s] A   +23.6    +1.6    +0.8  posture U
+[ 276.11s] A   +22.4    +2.0    +1.1  posture U
+[ 276.61s] A   +22.6    +2.0    +0.8  posture U
+[ 277.11s] A   +23.4    +1.5    +0.6  posture U
+[ 277.61s] A   +23.3    +1.3    +0.5  posture U
+[ 277.61s] RATE/5s {"bac4": 321}
+[ 278.11s] A   +23.6    +1.0    +0.4  posture U
+[ 278.61s] A   +23.8    +1.0    +0.4  posture U
+[ 279.11s] A   +23.8    +0.9    +0.3  posture U
+[ 279.64s] A   +24.1    +0.9    +0.4  posture U
+[ 280.11s] A   +24.3    +1.0    +0.4  posture U
+[ 280.65s] A   +25.0    +1.0    +0.4  posture U
+[ 281.12s] A   +24.7    +1.3    +0.6  posture U
+[ 281.62s] A   +24.5    +1.0    +0.4  posture U
+[ 282.12s] A   +24.6    +1.1    +0.5  posture U
+[ 282.62s] RATE/5s {"bac4": 320}
+[ 282.62s] A   +24.8    +1.1    +0.5  posture U
+[ 283.12s] A   +25.0    +1.1    +0.5  posture U
+[ 283.61s] A   +25.2    +1.1    +0.5  posture U
+[ 284.12s] A   +25.1    +1.2    +0.6  posture U
+[ 284.62s] A   +25.1    +1.1    +0.4  posture U
+[ 285.12s] A   +25.1    +1.0    +0.5  posture U
+[ 285.65s] A   +25.1    +1.1    +0.5  posture U
+[ 286.12s] A   +25.2    +1.1    +0.5  posture U
+[ 286.65s] A   +25.2    +1.0    +0.5  posture U
+[ 287.11s] A   +25.3    +1.0    +0.4  posture U
+[ 287.61s] A   +25.5    +1.1    +0.5  posture U
+[ 287.64s] RATE/5s {"bac4": 321}
+[ 288.11s] A   +26.9    +0.9    +0.4  posture U
+[ 288.61s] A   +29.8    +6.6    +4.9  posture U
+[ 289.11s] A   +32.3    +0.3    -1.5  posture U
+[ 289.61s] A   +31.1    -5.7    -3.5  posture U
+[ 290.11s] A   +29.4    -4.1    -2.3  posture U
+[ 290.61s] A   +35.9    +0.7    +0.5  posture U
+[ 291.11s] A   +11.4   -17.3    -3.3  posture U
+[ 291.64s] A   -18.7  +170.2    +0.0  posture U
+[ 292.11s] A   +19.3   +33.8   +20.9  posture U
+[ 292.63s] RATE/5s {"bac4": 314}
+[ 292.63s] A   +11.4   +10.5    -2.7  posture U
+[ 293.11s] A   +11.7   -68.7   -39.7  posture U
+[ 293.63s] A   +10.8   -70.4   -15.0  posture U
+[ 293.92s] POSTURE -> SLOUCHING [01, 01, 00]
+[ 293.95s] POSTURE -> UPRIGHT [00, 00, 00]
+[ 294.11s] A   +40.0   -74.0   -56.6  posture U
+[ 294.19s] POSTURE -> SLOUCHING [01, 01, 00]
+[ 294.31s] POSTURE -> UPRIGHT [00, 00, 00]
+[ 294.58s] POSTURE -> SLOUCHING [01, 01, 00]
+[ 294.61s] A   +51.7   -46.3   -28.6  posture S
+[ 294.83s] POSTURE -> UPRIGHT [03, 03, 00]
+[ 295.12s] A   +76.2   -42.8   -77.9  posture ?
+[ 295.62s] A   +93.4   -44.5   -80.0  posture ?
+[ 296.12s] A  +142.3   -34.1  -152.3  posture ?
+[ 296.61s] A   +72.4   -41.3   -76.6  posture ?
+[ 296.67s] POSTURE -> SLOUCHING [01, 01, 00]
+[ 296.98s] POSTURE -> UPRIGHT [00, 00, 00]
+[ 297.00s] POSTURE -> SLOUCHING [01, 01, 00]
+[ 297.02s] POSTURE -> UPRIGHT [00, 00, 00]
+[ 297.10s] POSTURE -> SLOUCHING [01, 01, 00]
+[ 297.12s] A   +41.5   -22.3   -36.0  posture S
+[ 297.62s] A   +53.5   -17.1   -20.4  posture S
+[ 297.62s] RATE/5s {"bac3": 11, "bac4": 321}
+[ 298.12s] A   +59.9    +2.8    +7.5  posture S
+[ 298.62s] A   +65.6   +20.5   +40.4  posture S
+[ 298.86s] POSTURE -> UPRIGHT [03, 03, 00]
+[ 299.12s] A   +72.5   +37.2   +75.3  posture ?
+[ 299.60s] POSTURE -> SLOUCHING [01, 01, 00]
+[ 299.62s] A   +66.3   +71.8   +78.9  posture S
+[ 299.70s] N bad2 [01, 00, 00, 01, 02, 01] (+38.10s after cal write)
+[ 299.79s] N bac2 [00, 01, 01, 97, 01, 4d, 00, 00, f5, ff, fb, ff] (+38.19s after cal write)
+[ 299.80s] POSTURE -> UPRIGHT [00, 00, 00]
+[ 300.12s] A   +93.9   -45.9   -90.7  posture U
+[ 300.62s] A   +93.4   -42.4   -91.0  posture U
+[ 300.67s] PWR battery [0c, 00, 00, 00, 00, 00] (100%) charging [01, 00, 00, 01, 02, 01] (CHARGING)
+[ 301.12s] A   +93.3   -40.3   -91.4  posture U
+[ 301.64s] A   +93.2   -39.1   -91.8  posture U
+[ 302.12s] A   +93.2   -38.4   -92.1  posture U
+[ 302.62s] A   +93.2   -38.0   -92.4  posture U
+[ 302.62s] RATE/5s {"bac2": 1, "bac3": 3, "bac4": 320, "bad2": 1}
+[ 303.11s] A   +93.2   -37.7   -92.6  posture U
+[ 303.61s] A   +93.2   -37.6   -92.8  posture U
+[ 304.11s] A   +93.2   -37.6   -92.9  posture U
+[ 304.64s] A   +93.2   -37.5   -93.1  posture U
+[ 305.11s] A   +93.2   -37.5   -93.2  posture U
+[ 305.61s] A   +93.1   -37.6   -93.3  posture U
+[ 306.12s] A   +93.1   -37.6   -93.4  posture U
+[ 306.62s] A   +93.1   -37.6   -93.5  posture U
+[ 307.12s] A   +93.2   -37.6   -93.5  posture U
+[ 307.62s] A   +93.2   -37.6   -93.6  posture U
+[ 307.62s] RATE/5s {"bac4": 320}
+[ 308.12s] A   +93.1   -37.7   -93.6  posture U
+[ 308.62s] A   +93.1   -37.7   -93.7  posture U
+[ 309.12s] A   +93.2   -37.7   -93.7  posture U
+[ 309.62s] A   +93.2   -37.9   -93.8  posture U
+[ 310.12s] A   +93.2   -37.8   -93.8  posture U
+[ 310.61s] A   +93.1   -37.8   -93.8  posture U
+[ 311.11s] A   +93.1   -37.7   -93.8  posture U
+[ 311.64s] A   +93.1   -37.7   -93.9  posture U
+[ 312.11s] A   +93.2   -37.7   -93.9  posture U
+[ 312.61s] A   +93.2   -37.7   -94.0  posture U
+[ 312.61s] RATE/5s {"bac4": 320}
+[ 313.11s] A   +93.2   -37.8   -94.0  posture U
+[ 313.61s] A   +93.2   -37.7   -94.0  posture U
+[ 314.11s] A   +93.2   -37.7   -94.0  posture U
+[ 314.61s] A   +93.2   -37.7   -94.0  posture U
+[ 315.11s] A   +93.2   -37.7   -94.0  posture U
+[ 315.66s] A   +93.2   -37.7   -94.0  posture U
+[ 316.12s] A   +93.1   -37.7   -94.0  posture U
+[ 316.62s] A   +93.1   -37.7   -94.0  posture U
+[ 317.12s] A   +93.1   -37.7   -94.0  posture U
+[ 317.62s] A   +95.3    -4.1   +55.7  posture U
+[ 317.62s] RATE/5s {"bac4": 320}
+[ 318.11s] A   +95.4    -2.0  -127.5  posture U
+[ 318.64s] A   +94.5   -18.7  -103.2  posture U
+[ 319.11s] A   +96.6    -2.1  -147.8  posture U
+[ 319.61s] A   +94.8   -18.5  -104.3  posture U
+[ 320.11s] A   +95.0   -19.1  -104.3  posture U
+[ 320.61s] A   +95.2   -18.9  -104.9  posture U
+[ 321.11s] A   +95.3   -18.9  -105.2  posture U
+[ 321.61s] A   +95.3   -18.8  -105.3  posture U
+[ 322.11s] A   +95.2   -18.8  -105.2  posture U
+[ 322.61s] A   +95.2   -18.8  -105.2  posture U
+[ 322.61s] RATE/5s {"bac4": 320}
+[ 323.11s] A   +91.7   -25.5   -95.1  posture U
+[ 323.65s] A  +116.6   -39.5  -107.8  posture U
+[ 324.11s] A   +96.6   -67.1   -94.3  posture U
+[ 324.61s] A   +95.3   -38.7   -89.3  posture U
+[ 325.11s] A   +94.4   -10.0  -123.7  posture U
+[ 325.61s] A   +96.5   -12.7  -115.0  posture U
+[ 326.11s] A   +95.3   -15.4  -109.6  posture U
+[ 326.62s] A   +94.5   -14.8  -107.2  posture U
+[ 327.11s] A   +94.0   -14.1  -106.5  posture U
+[ 327.61s] RATE/5s {"bac4": 319}
+[ 327.65s] A   +93.8   -13.7  -105.7  posture U
+[ 328.12s] A   +93.5   -13.6  -105.3  posture U
+[ 328.61s] A   +92.9   -11.9  -104.8  posture U
+[ 329.11s] A   +91.6   -10.4   -99.8  posture U
+[ 329.62s] A   +90.9    -9.9   -95.5  posture U
+[ 330.12s] A   +91.8   -11.9   -99.2  posture U
+[ 330.62s] A   +92.4   -11.5  -101.2  posture U
+[ 331.12s] A   +92.3   -11.3  -101.9  posture U
+[ 331.62s] A   +92.2   -11.8  -100.6  posture U
+[ 332.11s] A   +91.8   -11.9   -99.1  posture U
+[ 332.61s] A   +91.6   -10.7   -99.0  posture U
+[ 332.61s] RATE/5s {"bac4": 320}
+[ 333.12s] A   +91.8   -11.5   -98.8  posture U
+[ 333.62s] A   +92.0   -11.9   -99.9  posture U
+[ 334.11s] A   +92.0   -11.5   -99.8  posture U
+[ 334.61s] A   +91.6   -11.4   -98.1  posture U
+[ 335.12s] A   +95.3    -9.5  -114.8  posture U
+[ 335.62s] A   +98.3   -13.1  -124.3  posture U
+[ 336.12s] A  +108.1   -12.9  -128.8  posture U
+[ 336.44s] N bad2 [00, 00, 00, 01, 02, 01] (+74.84s after cal write)
+[ 336.44s] N bab5 [00, 00] (+74.85s after cal write)
+[ 336.44s] N bac2 [02, 01, 01, 97, 01, 4d, 00, 00, f5, ff, fb, ff] (+74.85s after cal write)
+[ 336.65s] PWR battery [0c, 00, 00, 00, 00, 00] (100%) charging [00, 00, 00, 01, 02, 01] (off charger)
+[ 336.65s] A  +126.0   -19.4  -139.9  posture U
+[ 337.12s] A  +156.2   -67.5  -132.2  posture U
+[ 337.64s] A  +162.7   -73.4  -138.4  posture U
+[ 337.64s] RATE/5s {"bab5": 1, "bac2": 1, "bac4": 322, "bad2": 1}
+[ 338.12s] A  +161.4   -54.9  -161.1  posture U
+[ 338.61s] A  +161.1   -49.2  -154.4  posture U
+[ 339.11s] A  +157.7   -59.4  -145.2  posture U
+[ 339.61s] A  +143.5   -61.4  -139.1  posture U
+[ 340.11s] A  +139.9   -33.9  -141.8  posture U
+[ 340.51s] N bad2 [00, 00, 00, 01, 03, 01] (+78.91s after cal write)
+[ 340.61s] A  +154.3   -63.5  -154.6  posture U
+[ 340.64s] PWR battery [0c, 00, 00, 00, 00, 00] (100%) charging [00, 00, 00, 01, 03, 01] (off charger)
+[ 341.12s] A  +161.6   -16.1  -174.6  posture U
+[ 341.62s] A  +153.0    +2.8  +130.0  posture U
+[ 342.12s] A  +139.2    +1.9  -176.5  posture U
+[ 342.62s] RATE/5s {"bac4": 319, "bad2": 1}
+[ 342.65s] A  +142.2    +0.3  -175.2  posture U
+[ 343.11s] A  +148.3    +2.2  +179.9  posture U
+[ 343.61s] A  +154.1    +0.0   +62.5  posture U
+[ 343.99s] N bab5 [00, 00] (+82.39s after cal write)
+[ 344.00s] N bad2 [00, 00, 00, 01, 03, 02] (+82.40s after cal write)
+[ 344.11s] A   +32.4    +0.6    -2.0  posture U
+[ 344.62s] A   +34.6    +3.4    -0.2  posture U
+[ 344.64s] PWR battery [0c, 00, 00, 00, 00, 00] (100%) charging [00, 00, 00, 01, 03, 02] (off charger)
+[ 345.12s] A   +33.0    +5.2    +1.2  posture U
+[ 345.62s] A   +29.7    +4.3    +0.0  posture U
+[ 346.12s] A   +23.1   -13.4    -5.7  posture U
+[ 346.61s] A   +14.9   -30.8   -15.6  posture U
+[ 347.11s] A   +15.4   -32.3    -5.8  posture U
+[ 347.61s] A   +16.2   -36.5   -16.0  posture U
+[ 347.61s] RATE/5s {"bab5": 1, "bac4": 320, "bad2": 1}
+[ 348.11s] A   +22.5   -59.5   -34.6  posture U
+[ 348.61s] A   +22.5   -60.8   -36.8  posture U
+[ 349.11s] A   +22.0   -57.0   -32.4  posture U
+[ 349.44s] quitting
