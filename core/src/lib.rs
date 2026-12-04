@@ -2,6 +2,7 @@
 //! Vocabulary follows GLOSSARY.md.
 
 pub mod clock;
+pub mod connection;
 pub mod device;
 pub mod posture;
 pub mod protocol;
