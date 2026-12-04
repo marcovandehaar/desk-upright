@@ -10,12 +10,18 @@
 
 **Posture angle** — the Device's live measured tilt. Indicates how close the wearer is to the Slouching threshold; Posture is the verdict, the angle is the evidence.
 
-**Calibration** — telling the Device "this pose is my Upright". Stored on the Device.
+**Not worn** — the Device is connected but its angle is implausible for someone wearing it (e.g. lying on a desk). Neither Upright nor Slouching; not counted in Statistics.
+
+**Calibration** — telling the Device "this pose is my Upright". Stored on the Device and kept through charging; the Slouching threshold follows it. The Desktop client suggests recalibrating each time the Device comes off the charger, because that is when it is put back on.
 
 **Vibration** — the Device's buzz when the wearer has been Slouching for longer than the **Vibration delay**. Can be switched off, leaving the Device to track only.
 
 **Indicator** — the always-visible display of the current Posture on the desktop.
 
 **Statistics** — time spent Upright vs Slouching per day, kept by the Desktop client. Hidden until asked for.
+
+**Remembered Device** — the one Device the Desktop client connects to, chosen the first time the user connects. Other Devices nearby are ignored until the user **forgets** it.
+
+**Looking** — the Desktop client is waiting for the Remembered Device to become available (switched off, out of range, or held by the phone app look the same) and will connect by itself as soon as it appears. Only a Disconnect stops it looking.
 
 **Disconnect** — a deliberate release of the Connection by the user, so another client (typically the phone app) can take the Device. The Desktop client keeps running after a Disconnect and does not reconnect by itself. Distinct from a **dropped connection**, which the user did not ask for; after a dropped connection the Desktop client keeps running and tries to reconnect.
