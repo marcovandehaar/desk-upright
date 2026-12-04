@@ -1,0 +1,14 @@
+# PROTOTYPE — throwaway spike for wayfinder ticket #9 ("Does Disconnect release the Device on Windows from Rust?").
+# Never merged. Run: cargo run --release
+[package]
+name = "ble-spike"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+btleplug = "0.13"
+tokio = { version = "1", features = ["full"] }
+futures = "0.3"
+uuid = "1"
+anyhow = "1"
