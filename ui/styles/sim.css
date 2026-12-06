@@ -1,0 +1,188 @@
+/* The simulator control window. A developer tool: clear and compact, built on the shared tokens. */
+
+/* One scroll container (the body), so focusing a control never scrolls the page twice. */
+html,
+body {
+  height: 100%;
+  background: #f3f3f3;
+}
+body {
+  overflow-y: auto;
+}
+@media (prefers-color-scheme: dark) {
+  html,
+  body {
+    background: #202020;
+  }
+}
+
+.sim {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+
+.card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+
+h2 {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+h2:not(:first-child) {
+  margin-top: 6px;
+}
+
+.shows b {
+  font-weight: 600;
+}
+.shows span {
+  color: var(--ink-2);
+}
+
+/* ---- Facts ---- */
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 12px;
+  font-size: 13px;
+}
+.facts dt {
+  color: var(--ink-2);
+}
+
+/* ---- Angle gauge: upright mark, threshold mark, needle; red past the threshold ---- */
+
+.gauge {
+  position: relative;
+  height: 10px;
+  margin: 4px 0 2px;
+  border-radius: 5px;
+  background: var(--fill);
+}
+.gauge .zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--at-threshold, 70%);
+  right: 0;
+  border-radius: 0 5px 5px 0;
+  background: color-mix(in srgb, var(--slouching) 22%, transparent);
+}
+.gauge .mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+}
+.gauge .mark.upright {
+  left: var(--at-upright, 28%);
+  background: var(--upright);
+}
+.gauge .mark.threshold {
+  left: var(--at-threshold, 70%);
+  background: var(--slouching);
+}
+.gauge .needle {
+  position: absolute;
+  top: 50%;
+  left: var(--at-needle, 28%);
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+[data-posture="slouching"] .gauge .needle,
+[data-posture="buzzing"] .gauge .needle {
+  background: var(--slouching);
+}
+
+/* ---- Controls ---- */
+
+.buttons {
+  display: flex;
+  gap: 8px;
+}
+.buttons button {
+  flex: 1;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--fill);
+  font-weight: 500;
+}
+.buttons button:hover {
+  background: color-mix(in srgb, var(--fill) 100%, var(--ink) 6%);
+}
+.buttons button:active {
+  transform: scale(0.98);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
+}
+.row.slider {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+/* While the random walk drives the angle, the chosen lean is not in effect. */
+[data-walk="true"] .row.lean {
+  opacity: 0.5;
+}
+.row output {
+  margin-left: 6px;
+  color: var(--ink-2);
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+/* A switch: blue when on, as controls are everywhere in Desk Upright. */
+input[role="switch"] {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border-radius: 12px;
+  background: var(--fill);
+  transition: background-color 0.25s var(--ease);
+}
+input[role="switch"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+  transition: transform 0.3s var(--spring);
+}
+input[role="switch"]:checked {
+  background: var(--accent);
+}
+input[role="switch"]:checked::after {
+  transform: translateX(16px);
+}

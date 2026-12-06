@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Desk Upright Simulator</title>
+    <link rel="stylesheet" href="./styles/tokens.css" />
+    <link rel="stylesheet" href="./styles/sim.css" />
+    <script type="module" src="./src/sim.ts"></script>
+  </head>
+  <body>
+    <main class="sim">
+      <section class="card">
+        <h2>Desk Upright shows</h2>
+        <p class="shows"><b data-bind="title">…</b> <span data-bind="detail"></span></p>
+
+        <h2>Simulated GO 2</h2>
+        <div class="gauge" aria-hidden="true">
+          <span class="zone"></span>
+          <span class="mark upright"></span>
+          <span class="mark threshold"></span>
+          <span class="needle"></span>
+        </div>
+        <dl class="facts">
+          <dt>Connection</dt><dd data-bind="connection"></dd>
+          <dt>Posture</dt><dd data-bind="posture"></dd>
+          <dt>Calibration</dt><dd data-bind="calibration"></dd>
+          <dt>Posture angle</dt><dd data-bind="angle"></dd>
+          <dt>Charging</dt><dd data-bind="charging"></dd>
+          <dt>Battery</dt><dd data-bind="battery"></dd>
+          <dt>Vibration</dt><dd data-bind="vibration"></dd>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h2>Posture</h2>
+        <div class="buttons">
+          <button data-control="sit">Sit upright</button>
+          <button data-control="slouch">Slouch</button>
+        </div>
+        <label class="row"><span>Random walk</span><input type="checkbox" role="switch" data-toggle="walk" /></label>
+        <label class="row slider lean">
+          <span>Lean <output data-bind="lean">0.0°</output></span>
+          <input type="range" min="-10" max="40" step="0.5" value="0" data-slider="lean" />
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Device</h2>
+        <label class="row"><span>Worn</span><input type="checkbox" role="switch" data-toggle="worn" /></label>
+        <label class="row"><span>On the charger</span><input type="checkbox" role="switch" data-toggle="charger" /></label>
+        <label class="row slider">
+          <span>Battery <output data-bind="batteryValue">–</output></span>
+          <input type="range" min="0" max="100" step="10" data-slider="battery" />
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Connection</h2>
+        <div class="buttons">
+          <button data-control="drop">Drop the connection</button>
+        </div>
+        <label class="row"><span>Phone app holds the GO 2</span><input type="checkbox" role="switch" data-toggle="phoneHolds" /></label>
+        <label class="row"><span>Second GO 2 in range</span><input type="checkbox" role="switch" data-toggle="secondDevice" /></label>
+      </section>
+    </main>
+  </body>
+</html>

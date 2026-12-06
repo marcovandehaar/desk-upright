@@ -13,7 +13,7 @@ use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager};
 
-use crate::{flyout, Intents};
+use crate::{flyout, simulator, Intents};
 
 const UPRIGHT: [u8; 3] = [0x07, 0xCB, 0x79];
 const SLOUCHING: [u8; 3] = [0xF1, 0x66, 0x58];
@@ -103,11 +103,16 @@ pub struct Tray {
 }
 
 impl Tray {
-    pub fn build(app: &AppHandle) -> tauri::Result<Arc<Self>> {
+    /// With `with_simulator`, the menu also offers the simulator control window.
+    pub fn build(app: &AppHandle, with_simulator: bool) -> tauri::Result<Arc<Self>> {
         let open = MenuItem::with_id(app, "open", "Open Desk Upright", true, None::<&str>)?;
         let conn_item = MenuItem::with_id(app, "conn", "Connect", true, None::<&str>)?;
         let quit = MenuItem::with_id(app, "quit", "Quit Desk Upright", true, None::<&str>)?;
         let menu = Menu::with_items(app, &[&open, &conn_item, &PredefinedMenuItem::separator(app)?, &quit])?;
+        if with_simulator {
+            let sim = MenuItem::with_id(app, "simulator", "Show Simulator", true, None::<&str>)?;
+            menu.insert_items(&[&sim, &PredefinedMenuItem::separator(app)?], 0)?;
+        }
 
         // Draw at the size the tray shows, so the dot stays crisp at any display scale.
         let scale = app.primary_monitor().ok().flatten().map_or(2.0, |m| m.scale_factor());
@@ -128,6 +133,10 @@ impl Tray {
                 let intent = match event.id().as_ref() {
                     "open" => {
                         flyout::show(app, None);
+                        return;
+                    }
+                    "simulator" => {
+                        simulator::show(app);
                         return;
                     }
                     "conn" => app.state::<Arc<Tray>>().conn_intent.lock().unwrap().clone(),

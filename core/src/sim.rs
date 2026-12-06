@@ -54,6 +54,15 @@ pub struct SimStatus {
     pub phone_holds: bool,
     pub second_device: bool,
     pub battery: u8,
+    /// The firmware's own verdict: upright | slouching | buzzing.
+    pub posture: &'static str,
+    /// notCalibrated | calibrating | calibrated (as `bac2` reports it).
+    pub calibration: &'static str,
+    pub vibration: bool,
+    /// Vibration delay in seconds.
+    pub delay: u16,
+    /// Visible to a scan: not connected, not held by the phone, not just released.
+    pub advertising: bool,
     pub connected: bool,
 }
 
@@ -310,6 +319,19 @@ impl SimDevice {
             phone_holds: w.phone_holds,
             second_device: w.second,
             battery: w.battery,
+            posture: match w.raw {
+                RawPosture::Upright => "upright",
+                RawPosture::Slouching => "slouching",
+                RawPosture::Buzzing => "buzzing",
+            },
+            calibration: match w.calibration() {
+                CalibrationState::NotCalibrated => "notCalibrated",
+                CalibrationState::Calibrating => "calibrating",
+                CalibrationState::Calibrated { .. } => "calibrated",
+            },
+            vibration: w.vibration,
+            delay: w.delay,
+            advertising: w.available(Instant::now()),
             connected: w.link.is_some(),
         }
     }

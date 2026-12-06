@@ -4,6 +4,7 @@
 
 mod flyout;
 mod shell;
+mod simulator;
 mod tray;
 
 use std::path::PathBuf;
@@ -60,10 +61,18 @@ fn main() {
     let app = tauri::Builder::default()
         // Must be first: a second launch, with or without --simulate, hands over to this one
         // and exits before anything else starts.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| flyout::show(app, None)))
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            if args.iter().any(|a| a == "--simulate") {
+                simulator::show(app);
+            }
+            flyout::show(app, None);
+        }))
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
         .manage(Flyout::new())
-        .invoke_handler(tauri::generate_handler![intent, current_view, toggle_flyout, hide_flyout, set_flyout_height])
+        .invoke_handler(tauri::generate_handler![
+            intent, current_view, toggle_flyout, hide_flyout, set_flyout_height,
+            simulator::sim_control, simulator::sim_status
+        ])
         .setup(move |app| {
             if !simulate {
                 // The Bluetooth Device lands in its own ticket; until then only the simulator runs.
@@ -71,7 +80,7 @@ fn main() {
                 std::process::exit(2);
             }
             let handle = app.handle().clone();
-            let tray = Tray::build(&handle)?;
+            let tray = Tray::build(&handle, simulate)?;
             app.manage(tray.clone());
             flyout::build(&handle)?;
 
@@ -79,6 +88,8 @@ fn main() {
             app.manage(last.clone());
             let store = Store::new(data_dir(&handle, simulate)?);
             let device = SimDevice::new();
+            app.manage(device.clone());
+            simulator::build(&handle)?;
             let (runtime, intents) = Runtime::new(device, TauriShell::new(handle, tray, last), store);
             app.manage(Intents(intents));
             tauri::async_runtime::spawn(runtime.run());

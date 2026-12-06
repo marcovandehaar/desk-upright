@@ -11,9 +11,9 @@ use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, Rect, W
 use crate::tray::Tray;
 
 pub const LABEL: &str = "flyout";
-const WIDTH: f64 = 360.0;
+pub const WIDTH: f64 = 360.0;
 /// Gap between the flyout and the taskbar or screen edge, as Windows' own flyouts keep.
-const MARGIN: f64 = 12.0;
+pub const MARGIN: f64 = 12.0;
 /// Until the page reports its content height.
 const INITIAL_HEIGHT: f64 = 120.0;
 /// Clicking the tray icon while the flyout is open first blurs (and hides) it; the click that
