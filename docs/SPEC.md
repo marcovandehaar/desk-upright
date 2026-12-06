@@ -127,7 +127,7 @@ Decided in [What is the Connection lifecycle?](https://github.com/marcovandehaar
 Variant A from [What do the Indicator and panel look like?](https://github.com/marcovandehaar/desk-upright/issues/5). The prototype (`indicator-prototype.html?variant=A` on branch [prototype/indicator-panel](https://github.com/marcovandehaar/desk-upright/blob/prototype/indicator-panel/prototypes/indicator/indicator-prototype.html)) is the visual reference. Rebuild it properly rather than copying it.
 
 ### 7.1 Puck (floating indicator)
-- **Size and placement:** 56 px, always on top, no taskbar entry, never takes focus. Draggable anywhere: `mousedown` → `startDragging()`, so a click still opens the flyout. The default position is top-right, and the position is remembered.
+- **Size and placement:** 56 px, always on top, no taskbar entry, never takes focus. Draggable anywhere: `mousedown` → `start_dragging()` (from Rust), and a press that didn't move the window is a click, which opens the flyout. The default position is top-right; the position is remembered in physical pixels, saved when a drag ends.
 - **Disc:** in the Posture colour, with a seated-figure glyph whose torso leans by angle [0] relative to the upright angle.
 - **Ring:** the **proximity ring** fills by lean progress (§6). A small tick marks the threshold. It turns red the moment the raw angle crosses the threshold.
 - **Hover:** a label slides out to the left with status and detail, e.g. "Upright / For 12 min", "Slouching / Buzz in 8 s", "Recalibrate?".
@@ -136,7 +136,7 @@ Variant A from [What do the Indicator and panel look like?](https://github.com/m
 - **Rendering** ([#11](https://github.com/marcovandehaar/desk-upright/issues/11)):
   - **Window:** a **fixed-size transparent window** (≈ 240 × 80, room for the expanded pill plus shadow): frameless, `shadow(false)`, always on top, `skip_taskbar`, unfocused.
   - **Shape and motion:** the circle, ring, shadow and slide-out are all CSS. **The window never resizes**, because resizing per frame shakes on Windows.
-  - **Click-through:** outside the visible shape the window is click-through. Rust polls the global cursor (~30 ms), hit-tests the circle (or the pill while expanded), toggles `set_ignore_cursor_events`, and emits hover in/out to the page.
+  - **Click-through:** outside the visible shape the window is click-through. Rust polls the global cursor (~30 ms), hit-tests the circle (or the pill while expanded), toggles `WS_EX_TRANSPARENT` through Win32, and emits hover in/out to the page. Showing (`SW_SHOWNOACTIVATE`) and click-through bypass tao, whose `show()` and style changes re-show the window with `SW_SHOW` and activate it. If the puck is activated anyway (its webview takes focus on a click while the flyout is in front), focus goes straight back to the previous window.
   - **Residual risk:** tauri #16341 (a long-lived transparent window turning black) wasn't seen in a 30-minute soak. If it appears, re-create the puck window on session unlock, on resume, or on a timer.
   - Any window smaller than ~129 px needs Windows' minimum track size lifted (subclass `WM_GETMINMAXINFO`).
 

@@ -3,6 +3,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod flyout;
+mod puck;
 mod shell;
 mod simulator;
 mod tray;
@@ -17,6 +18,7 @@ use tauri::{AppHandle, Manager, RunEvent, State};
 use tauri_plugin_autostart::MacosLauncher;
 
 use crate::flyout::Flyout;
+use crate::puck::Puck;
 use crate::shell::{LastView, TauriShell};
 use crate::tray::Tray;
 
@@ -69,8 +71,10 @@ fn main() {
         }))
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
         .manage(Flyout::new())
+        .manage(Puck::new())
         .invoke_handler(tauri::generate_handler![
             intent, current_view, toggle_flyout, hide_flyout, set_flyout_height,
+            puck::puck_press, puck::set_puck_pill_width,
             simulator::sim_control, simulator::sim_status
         ])
         .setup(move |app| {
@@ -90,8 +94,9 @@ fn main() {
             let device = SimDevice::new();
             app.manage(device.clone());
             simulator::build(&handle)?;
-            let (runtime, intents) = Runtime::new(device, TauriShell::new(handle, tray, last), store);
+            let (runtime, intents) = Runtime::new(device, TauriShell::new(handle.clone(), tray, last), store);
             app.manage(Intents(intents));
+            puck::build(&handle, runtime.settings().puck_position)?;
             tauri::async_runtime::spawn(runtime.run());
             Ok(())
         })

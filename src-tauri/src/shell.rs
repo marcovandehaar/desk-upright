@@ -7,6 +7,7 @@ use desk_upright_core::view::ViewState;
 use tauri::{AppHandle, Emitter};
 use tauri_plugin_autostart::ManagerExt;
 
+use crate::puck;
 use crate::tray::Tray;
 
 /// The last view state pushed, for windows that open (or reload) after it was sent.
@@ -30,6 +31,7 @@ impl Shell for TauriShell {
         *self.last.0.lock().unwrap() = Some(view.clone());
         let _ = self.app.emit("view", view);
         self.tray.update(view);
+        puck::follow(&self.app, view);
     }
 
     fn set_start_with_windows(&self, on: bool) -> anyhow::Result<()> {

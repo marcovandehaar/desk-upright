@@ -1,0 +1,41 @@
+/* The puck (spec §7.1). The window is a fixed 240 × 80 transparent canvas that never resizes;
+   everything visible, shadow included, is drawn here. The disc sits 12 px from the window's right
+   edge, centred vertically; the pill grows out of it to the left. Rust hit-tests the same
+   geometry (src-tauri/src/puck.rs), so keep the two in step. */
+
+:root {
+  --disc: 56px;
+  --inset: 12px;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+}
+
+.pill {
+  position: absolute;
+  top: var(--inset);
+  right: var(--inset);
+  height: var(--disc);
+  min-width: var(--disc);
+  border-radius: calc(var(--disc) / 2);
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+}
+
+.disc {
+  flex: none;
+  width: var(--disc);
+  height: var(--disc);
+  border-radius: 50%;
+  background: var(--state);
+  /* A soft lift plus a hairline edge, kept inside the 12 px margin so nothing clips. */
+  box-shadow:
+    0 3px 9px rgba(0, 0, 0, 0.16),
+    0 1px 2px rgba(0, 0, 0, 0.1),
+    inset 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  transition: background-color var(--t-colour) var(--ease);
+}

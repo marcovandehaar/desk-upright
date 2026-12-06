@@ -16,7 +16,7 @@
 
 **Vibration** — the Device's buzz when the wearer has been Slouching for longer than the **Vibration delay**. Can be switched off, leaving the Device to track only.
 
-**Indicator** — the always-visible display of the current Posture on the desktop.
+**Indicator** — the always-visible display of the current Posture on the desktop. It has two parts: the **puck** (the floating disc, also called the floating indicator) and the tray dot.
 
 **Statistics** — time spent Upright vs Slouching per day, kept by the Desktop client. Hidden until asked for.
 

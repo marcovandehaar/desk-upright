@@ -18,7 +18,8 @@ pub struct Settings {
     pub connect_automatically: bool,
     /// The floating indicator (puck) is shown.
     pub indicator_shown: bool,
-    /// The puck's top-left corner in logical pixels, once the user has moved it.
+    /// The puck window's top-left corner in physical (desktop) pixels, once the user has moved
+    /// it. Physical, because logical positions are ambiguous across monitors with different scales.
     pub puck_position: Option<(f64, f64)>,
     pub remembered_device: Option<DeviceId>,
 }

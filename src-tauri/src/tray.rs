@@ -1,5 +1,6 @@
 //! The tray icon (spec §7.3): a dot in the state colour, drawn at runtime, with a tooltip, a
-//! left-click that toggles the flyout, and a menu with the one Connection action that fits the state.
+//! left-click that toggles the flyout, and a menu: Hide/Show floating indicator, Open, the one
+//! Connection action that fits the state, and Quit.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -83,16 +84,28 @@ fn connection_item(action: &str) -> (&'static str, Intent) {
     }
 }
 
+fn indicator_label(shown: bool) -> &'static str {
+    if shown {
+        "Hide floating indicator"
+    } else {
+        "Show floating indicator"
+    }
+}
+
 /// What the tray currently shows, so unchanged views don't touch it.
 #[derive(Default)]
 struct Applied {
     style: Option<DotStyle>,
     tooltip: String,
     action: String,
+    indicator_shown: Option<bool>,
 }
 
 pub struct Tray {
     icon: TrayIcon,
+    indicator_item: MenuItem<tauri::Wry>,
+    /// The floating indicator is shown, per the settings; the menu item flips it.
+    indicator_shown: AtomicBool,
     conn_item: MenuItem<tauri::Wry>,
     conn_intent: Mutex<Intent>,
     applied: Mutex<Applied>,
@@ -105,10 +118,11 @@ pub struct Tray {
 impl Tray {
     /// With `with_simulator`, the menu also offers the simulator control window.
     pub fn build(app: &AppHandle, with_simulator: bool) -> tauri::Result<Arc<Self>> {
+        let indicator_item = MenuItem::with_id(app, "indicator", indicator_label(true), true, None::<&str>)?;
         let open = MenuItem::with_id(app, "open", "Open Desk Upright", true, None::<&str>)?;
         let conn_item = MenuItem::with_id(app, "conn", "Connect", true, None::<&str>)?;
         let quit = MenuItem::with_id(app, "quit", "Quit Desk Upright", true, None::<&str>)?;
-        let menu = Menu::with_items(app, &[&open, &conn_item, &PredefinedMenuItem::separator(app)?, &quit])?;
+        let menu = Menu::with_items(app, &[&indicator_item, &open, &conn_item, &PredefinedMenuItem::separator(app)?, &quit])?;
         if with_simulator {
             let sim = MenuItem::with_id(app, "simulator", "Show Simulator", true, None::<&str>)?;
             menu.insert_items(&[&sim, &PredefinedMenuItem::separator(app)?], 0)?;
@@ -130,7 +144,9 @@ impl Tray {
                 }
             })
             .on_menu_event(|app, event| {
+                let tray = app.state::<Arc<Tray>>();
                 let intent = match event.id().as_ref() {
+                    "indicator" => Intent::SetIndicatorShown(!tray.indicator_shown.load(Ordering::Relaxed)),
                     "open" => {
                         flyout::show(app, None);
                         return;
@@ -139,7 +155,7 @@ impl Tray {
                         simulator::show(app);
                         return;
                     }
-                    "conn" => app.state::<Arc<Tray>>().conn_intent.lock().unwrap().clone(),
+                    "conn" => tray.conn_intent.lock().unwrap().clone(),
                     "quit" => Intent::Quit,
                     _ => return,
                 };
@@ -149,6 +165,8 @@ impl Tray {
 
         let tray = Arc::new(Self {
             icon,
+            indicator_item,
+            indicator_shown: AtomicBool::new(true),
             conn_item,
             conn_intent: Mutex::new(Intent::Connect),
             applied: Mutex::new(Applied::default()),
@@ -182,6 +200,12 @@ impl Tray {
         if applied.tooltip != v.tray_tooltip {
             applied.tooltip = v.tray_tooltip.clone();
             let _ = self.icon.set_tooltip(Some(&v.tray_tooltip));
+        }
+        let shown = v.settings.indicator_shown;
+        if applied.indicator_shown != Some(shown) {
+            applied.indicator_shown = Some(shown);
+            self.indicator_shown.store(shown, Ordering::Relaxed);
+            let _ = self.indicator_item.set_text(indicator_label(shown));
         }
         if applied.action != v.action {
             applied.action = v.action.to_string();
