@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "What every Desk Upright window may do: listen for the view state, call our commands, and drag the puck.",
+  "windows": ["*"],
+  "permissions": ["core:default", "core:window:allow-start-dragging"]
+}

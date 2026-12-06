@@ -1,0 +1,139 @@
+/* Desk Upright design tokens (spec §7.5), shared by every window.
+   Posture colours mean posture only; controls are blue. Light and dark follow Windows. */
+
+:root {
+  /* Posture and state */
+  --upright: #07cb79;
+  --slouching: #f16658;
+  --slouching-deep: #d22525;
+  --charging: #f0a133;
+  --calibrating: #0a7cff;
+  --neutral: #8e8e93;
+  /* Controls */
+  --accent: #0a7cff;
+
+  /* Type: Segoe UI Variable — Display for titles, Text for body — with tabular figures. */
+  --font-text: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+
+  /* Motion: short and purposeful. Colour 0.5 s, panels 0.2–0.3 s. */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --t-colour: 0.5s;
+  --t-panel: 0.24s;
+
+  /* Light */
+  --ink: #1d1d1f;
+  --ink-2: #6e6e73;
+  --ink-3: #aeaeb2;
+  --separator: rgba(60, 60, 67, 0.13);
+  --fill: rgba(118, 118, 128, 0.12);
+  --card: rgba(255, 255, 255, 0.62);
+  --danger: #d22525;
+
+  /* The colour of the current state; windows set data-mode on <html>. */
+  --state: var(--neutral);
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #f5f5f7;
+    --ink-2: #a1a1a6;
+    --ink-3: #636366;
+    --separator: rgba(255, 255, 255, 0.09);
+    --fill: rgba(120, 120, 128, 0.24);
+    --card: rgba(255, 255, 255, 0.06);
+    --danger: #ff6b5e;
+  }
+}
+
+[data-mode="upright"] { --state: var(--upright); }
+[data-mode="slouching"] { --state: var(--slouching); }
+[data-mode="charging"] { --state: var(--charging); }
+[data-mode="calibrating"] { --state: var(--calibrating); }
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ink);
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The seated figure. The torso leans around the hip by --tilt. */
+.figure {
+  display: block;
+  overflow: visible;
+}
+.figure circle {
+  fill: currentColor;
+}
+.figure path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.figure .torso {
+  transform-origin: 8.5px 15px;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.35s var(--ease);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Windows "Animation effects" off: no movement, only instant state changes. Spinners keep
+   turning, slowly, because they are the only sign that something is happening. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .spinner,
+  .spinner::before,
+  .spinner::after {
+    animation-duration: 2.4s !important;
+    animation-iteration-count: infinite !important;
+  }
+}

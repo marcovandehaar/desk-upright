@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" data-mode="off" data-battery="none">
+  <head>
+    <meta charset="utf-8" />
+    <title>Desk Upright</title>
+    <link rel="stylesheet" href="./styles/tokens.css" />
+    <link rel="stylesheet" href="./styles/flyout.css" />
+    <script type="module" src="./src/flyout.ts"></script>
+  </head>
+  <body>
+    <main class="flyout" aria-label="Desk Upright">
+      <header class="head">
+        <div class="badge" id="badge"><span class="spinner" aria-hidden="true"></span></div>
+        <div class="titles" aria-live="polite">
+          <h1 class="title" data-bind="title"></h1>
+          <p class="detail" data-bind="detail"></p>
+        </div>
+        <div class="battery" role="img">
+          <span class="cell" aria-hidden="true"><i></i></span>
+          <span data-bind="battery"></span>
+        </div>
+      </header>
+    </main>
+  </body>
+</html>
