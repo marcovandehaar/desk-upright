@@ -947,6 +947,13 @@
   color: var(--ink-2);
   text-wrap: pretty;
 }
+/* The version: quiet, last, centred under everything else. */
+.app-version {
+  margin: 16px 14px 2px;
+  font-size: 11px;
+  color: var(--ink-2);
+  text-align: center;
+}
 [data-remembered="true"] .none-note,
 [data-remembered="false"] .remembered-note,
 :root:not([data-remembered]) .footnote {

@@ -2,6 +2,7 @@
 // Controls send intents; what they show always comes back from the core in the next view, so a
 // write the Device refuses reverts by itself.
 
+import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
@@ -26,6 +27,7 @@ const stats = statsWrap.querySelector<HTMLElement>(".stats")!;
 const week = document.querySelector<HTMLOListElement>(".week")!;
 const home = document.querySelector<HTMLElement>(".page.home")!;
 const settings = document.querySelector<HTMLElement>(".page.settings")!;
+const appVersion = settings.querySelector<HTMLElement>(".app-version")!;
 const gear = document.querySelector<HTMLButtonElement>(".gear")!;
 const back = document.querySelector<HTMLButtonElement>(".back")!;
 const startSwitch = document.querySelector<HTMLButtonElement>("[data-action=startWithWindows]")!;
@@ -482,3 +484,6 @@ document.addEventListener("keydown", (e) => {
 
 suppressContextMenu();
 void onView(render);
+
+// The version you're running, at the foot of Settings: the same number the installer shows.
+void getVersion().then((v) => setText(appVersion, `Desk Upright ${v}`));

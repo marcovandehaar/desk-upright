@@ -15,12 +15,13 @@ This spec is the outcome of the planning map [Upright GO 2 desktop client](https
 - Battery and charging display.
 - **Statistics** on request.
 - A small **Settings** view.
+- A per-user **installer** (NSIS, no administrator rights) that upgrades in place (§10).
 
 **Out of scope** (see the map for the reasoning)
 - Desktop notifications. The Device's Vibration is the alert.
 - Vibration pattern and strength, posture sensitivity, MSK mode, deep sleep, clearing history. These stay with the phone app.
 - Device offline-history sync. Statistics cover only what Desk Upright saw live.
-- Installer, code signing and distribution.
+- Code signing and distribution.
 - Non-Windows builds. They are not precluded: no Windows-only assumptions in the core.
 
 **Quality bar:** every piece of UI must feel like a **first-party Apple app**, visually and in how it behaves, even on Windows. That means restraint, precise typography and spacing, short purposeful motion, no flicker, and no rough state (connecting, errors, empty statistics).
@@ -205,6 +206,7 @@ Decided in [What do Statistics count, keep, and show?](https://github.com/marcov
   - `settings.json`: start with Windows, connect automatically, floating indicator shown, puck position, Remembered Device id. Read at startup, written on change. No file watching.
   - `statistics.json`: daily records (§9).
 - **Start with Windows** adds or removes the per-user login entry (the registry `Run` key, never machine-wide) when toggled. The simulator has its own entry, "Desk Upright (Simulator)", which starts it with `--simulate`.
+- **Installer:** NSIS, per user, into `%LOCALAPPDATA%\Desk Upright`. A higher version upgrades in place and keeps the folder above. Uninstalling removes the "Desk Upright" login entry (not during an upgrade) and keeps the folder unless the user ticks deleting app data.
 - **Fixed in v1, not settings:** debounce 3 s, Not-worn margin 35°, silence watchdog 10 s, UI angle throttle 30 Hz.
 
 ## 11. Development and testing

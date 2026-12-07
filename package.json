@@ -1,14 +1,16 @@
 {
   "name": "desk-upright",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "tauri": "tauri",
-    "simulate": "tauri dev -- -- --simulate"
+    "simulate": "tauri dev -- -- --simulate",
+    "package": "tauri build",
+    "bump": "node scripts/bump.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "2.13.0"
