@@ -1,6 +1,6 @@
 //! The Device seam (spec §3): one interface for finding, connecting and disconnecting a GO 2, its
-//! event stream, and the commands we send it. Implemented by the real btleplug Device (in the app),
-//! the simulated Device ([`crate::sim`]) and the replay Device ([`crate::replay`]).
+//! event stream, and the commands we send it. Implemented by the real Device over Bluetooth
+//! ([`crate::gatt`], with the app's btleplug radio), the simulated Device ([`crate::sim`]) and the replay Device ([`crate::replay`]).
 
 use std::fmt;
 
@@ -54,7 +54,8 @@ pub enum Battery {
 }
 
 /// Everything the Device tells us. After a Connection is made, the stream starts with the current
-/// Calibration state, Posture, battery, charging, Vibration and delay, then carries notifications.
+/// Calibration state, charging, battery, Vibration, delay, Posture and Posture angle, then carries
+/// notifications.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum DeviceEvent {
     Posture(RawPosture),

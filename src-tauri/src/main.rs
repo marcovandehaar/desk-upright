@@ -2,6 +2,7 @@
 //! the Device implementation; every decision lives in the core's runtime.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod ble;
 mod flyout;
 mod puck;
 mod shell;
@@ -10,6 +11,8 @@ mod tray;
 
 use std::path::PathBuf;
 
+use desk_upright_core::device::Device;
+use desk_upright_core::gatt::GattDevice;
 use desk_upright_core::runtime::{Handle, Intent, Runtime};
 use desk_upright_core::sim::SimDevice;
 use desk_upright_core::store::Store;
@@ -56,6 +59,24 @@ fn data_dir(app: &AppHandle, simulate: bool) -> tauri::Result<PathBuf> {
     Ok(if simulate { dir.join("Simulator") } else { dir })
 }
 
+/// Start the runtime with this Device: the real one over Bluetooth, or the simulator.
+fn start(app: &tauri::App, device: impl Device, simulate: bool) -> anyhow::Result<()> {
+    let handle = app.handle().clone();
+    let tray = Tray::build(&handle, simulate)?;
+    app.manage(tray.clone());
+    flyout::build(&handle)?;
+
+    let last = LastView::default();
+    app.manage(last.clone());
+    let store = Store::new(data_dir(&handle, simulate)?);
+    let shell = TauriShell::new(handle.clone(), tray, last, shell::login_entry(simulate)?);
+    let (runtime, intents) = Runtime::new(device, shell, store);
+    app.manage(Intents(intents));
+    puck::build(&handle, runtime.settings().puck_position)?;
+    tauri::async_runtime::spawn(runtime.run());
+    Ok(())
+}
+
 fn main() {
     let simulate = std::env::args().any(|a| a == "--simulate");
 
@@ -76,27 +97,14 @@ fn main() {
             simulator::sim_control, simulator::sim_status
         ])
         .setup(move |app| {
-            if !simulate {
-                // The Bluetooth Device lands in its own ticket; until then only the simulator runs.
-                eprintln!("Desk Upright can't talk to a real Upright GO 2 yet. Start it with --simulate.");
-                std::process::exit(2);
+            if simulate {
+                let device = SimDevice::new();
+                app.manage(device.clone());
+                simulator::build(app.handle())?;
+                start(app, device, simulate)?;
+            } else {
+                start(app, GattDevice::new(ble::Bluetooth::default()), simulate)?;
             }
-            let handle = app.handle().clone();
-            let tray = Tray::build(&handle, simulate)?;
-            app.manage(tray.clone());
-            flyout::build(&handle)?;
-
-            let last = LastView::default();
-            app.manage(last.clone());
-            let store = Store::new(data_dir(&handle, simulate)?);
-            let device = SimDevice::new();
-            app.manage(device.clone());
-            simulator::build(&handle)?;
-            let shell = TauriShell::new(handle.clone(), tray, last, shell::login_entry(simulate)?);
-            let (runtime, intents) = Runtime::new(device, shell, store);
-            app.manage(Intents(intents));
-            puck::build(&handle, runtime.settings().puck_position)?;
-            tauri::async_runtime::spawn(runtime.run());
             Ok(())
         })
         .build(tauri::generate_context!())

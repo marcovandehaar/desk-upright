@@ -4,6 +4,7 @@
 pub mod clock;
 pub mod connection;
 pub mod device;
+pub mod gatt;
 pub mod posture;
 pub mod protocol;
 pub mod replay;

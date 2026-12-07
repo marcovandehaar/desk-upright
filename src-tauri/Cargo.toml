@@ -16,8 +16,12 @@ tauri-build = { version = "2.5", features = [] }
 [dependencies]
 desk-upright-core = { path = "../core" }
 anyhow.workspace = true
+async-trait.workspace = true
+futures.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+tokio.workspace = true
+btleplug = { version = "0.13.5", features = ["serde"] }
 tauri = { version = "2.13", features = ["tray-icon"] }
 tauri-plugin-single-instance = "2"
 auto-launch = "0.6"
