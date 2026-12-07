@@ -2,6 +2,8 @@
 
 A small Windows desktop companion for the **Upright GO 2** posture trainer. It shows your posture in a calm, always-visible indicator while you work, so you don't need the phone app at your desk.
 
+![Desk Upright in use: the floating puck on the desktop, green while sitting upright](docs/images/desk-upright.gif)
+
 - A tray dot and a floating puck, green while you sit upright and red while you slouch.
 - Calibration, Vibration on/off and the Vibration delay, straight from the tray.
 - Battery and charging at a glance.
