@@ -58,7 +58,10 @@ export interface StatsView {
 export interface Candidate {
   id: string;
   name: string;
+  /** 1–3 signal bars. */
   bars: number;
+  /** The bars in words, for screen readers. */
+  signal: string;
 }
 
 export interface SettingsView {
@@ -95,7 +98,10 @@ export interface ViewState {
   stats: StatsView;
   candidates: Candidate[];
   settings: SettingsView;
+  /** The single action offered while not Connected; its value is also the intent it sends. */
   action: "connect" | "stopLooking" | "cancel" | "none";
+  /** Its button text: "Connect", "Try again", "Stop looking", "Cancel". */
+  actionLabel: string;
 }
 
 /** What the user asks for; mirrors core `runtime::Intent` (`{kind, value}`). */

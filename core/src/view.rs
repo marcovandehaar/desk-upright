@@ -47,6 +47,8 @@ pub struct ViewState {
     pub settings: SettingsView,
     /// The single action offered while not Connected: connect | stopLooking | cancel | none
     pub action: &'static str,
+    /// Its button text: "Connect", "Try again", "Stop looking", "Cancel"; empty for none.
+    pub action_label: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -94,6 +96,8 @@ pub struct Candidate {
     pub name: String,
     /// 1–3 signal bars.
     pub bars: u8,
+    /// The bars in words, for screen readers: "Strong signal", "Fair signal", "Weak signal".
+    pub signal: &'static str,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -136,15 +140,16 @@ pub fn build(conn: &ConnState, snap: Option<&Snapshot>, stats: &Statistics, sett
         _ => None,
     };
 
-    let (conn_name, action) = match conn {
-        ConnState::NotConnected { not_found: false } => ("notConnected", "connect"),
-        ConnState::NotConnected { not_found: true } => ("notFound", "connect"),
-        ConnState::Searching => ("searching", "cancel"),
-        ConnState::Picking(_) => ("picking", "cancel"),
-        ConnState::Looking => ("looking", "stopLooking"),
-        ConnState::Connecting(_) => ("connecting", "cancel"),
-        ConnState::Reconnecting(_) => ("reconnecting", "cancel"),
-        ConnState::Connected(_) => ("connected", "none"),
+    // The one action offered while not Connected, and its button text.
+    let (conn_name, action, action_label) = match conn {
+        ConnState::NotConnected { not_found: false } => ("notConnected", "connect", "Connect"),
+        ConnState::NotConnected { not_found: true } => ("notFound", "connect", "Try again"),
+        ConnState::Searching => ("searching", "cancel", "Cancel"),
+        ConnState::Picking(_) => ("picking", "cancel", "Cancel"),
+        ConnState::Looking => ("looking", "stopLooking", "Stop looking"),
+        ConnState::Connecting(_) => ("connecting", "cancel", "Cancel"),
+        ConnState::Reconnecting(_) => ("reconnecting", "cancel", "Cancel"),
+        ConnState::Connected(_) => ("connected", "none", ""),
     };
 
     let (mode, title, mut detail) = match (conn, snap) {
@@ -155,10 +160,11 @@ pub fn build(conn: &ConnState, snap: Option<&Snapshot>, stats: &Statistics, sett
             s("Your Upright GO 2 may be connected to the phone app. Close the app and try again."),
         ),
         (ConnState::Searching, _) => ("pending", s("Connecting…"), s("Looking for your Upright GO 2.")),
+        // Waiting on the user, not on the radio: no spinner.
         (ConnState::Picking(found), _) => (
-            "pending",
+            "off",
             s("Choose your GO 2"),
-            format!("{} are in range. Pick the one you wear.", found.len()),
+            format!("{} GO 2s are in range. Pick the one you wear.", found.len()),
         ),
         (ConnState::Looking, _) => ("looking", s("Looking for your GO 2"), s("It connects as soon as your GO 2 is free.")),
         (ConnState::Connecting(_), _) => ("pending", s("Connecting…"), s("Looking for your Upright GO 2.")),
@@ -220,14 +226,13 @@ pub fn build(conn: &ConnState, snap: Option<&Snapshot>, stats: &Statistics, sett
     let candidates = match conn {
         ConnState::Picking(found) => found
             .iter()
-            .map(|a| Candidate {
-                id: a.id.0.clone(),
-                name: a.name.clone(),
-                bars: match a.rssi {
-                    Some(r) if r >= -65 => 3,
-                    Some(r) if r >= -80 => 2,
-                    _ => 1,
-                },
+            .map(|a| {
+                let (bars, signal) = match a.rssi {
+                    Some(r) if r >= -65 => (3, "Strong signal"),
+                    Some(r) if r >= -80 => (2, "Fair signal"),
+                    _ => (1, "Weak signal"),
+                };
+                Candidate { id: a.id.0.clone(), name: a.name.clone(), bars, signal }
             })
             .collect(),
         _ => vec![],
@@ -241,7 +246,9 @@ pub fn build(conn: &ConnState, snap: Option<&Snapshot>, stats: &Statistics, sett
         title,
         detail,
         puck_detail,
-        puck_visible: settings.indicator_shown && !matches!(conn, ConnState::NotConnected { .. }),
+        // First connect happens in the flyout; the puck appears once a GO 2 is chosen.
+        puck_visible: settings.indicator_shown
+            && !matches!(conn, ConnState::NotConnected { .. } | ConnState::Searching | ConnState::Picking(_)),
         ring_fill: snap.map_or(0.0, |p| p.lean / LEAN_MAX),
         ring_mark: 1.0 / LEAN_MAX,
         tilt: if matches!(mode, "upright" | "slouching" | "notCalibrated") { snap.map_or(0.0, |p| p.tilt) } else { 0.0 },
@@ -265,6 +272,7 @@ pub fn build(conn: &ConnState, snap: Option<&Snapshot>, stats: &Statistics, sett
             has_remembered_device: settings.remembered_device.is_some(),
         },
         action,
+        action_label: s(action_label),
     }
 }
 

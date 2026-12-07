@@ -21,6 +21,13 @@
         </div>
       </header>
 
+      <!-- Not Connected: the state message above, its one action here (and the picker, when several
+           GO 2s are in range). -->
+      <div class="not-connected">
+        <ul class="picker" aria-label="GO 2s in range"></ul>
+        <button class="conn-action" data-action="connAction" data-bind="actionLabel"></button>
+      </div>
+
       <div class="connected">
         <div class="collapsible reminder-wrap" inert>
           <div class="clip">

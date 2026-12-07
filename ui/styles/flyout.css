@@ -97,13 +97,122 @@
   background: var(--charging);
 }
 
+/* Moving between Connection states: the new message and controls settle in, quickly. */
+.swap {
+  animation: swap var(--t-panel) var(--ease);
+}
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+/* ---------- Not Connected: the state's one action, and the picker (spec §7.4, §5) ---------- */
+
+.not-connected {
+  margin-top: 16px;
+}
+[data-stage="connected"] .not-connected {
+  display: none;
+}
+
+/* The one action looks like Calibrate (below). Connect (and Try again) is the thing to do, so it
+   takes the control colour; Stop looking and Cancel only undo, so they stay grey. */
+[data-conn-action="connect"] .conn-action {
+  background: var(--accent);
+  color: #fff;
+}
+[data-conn-action="connect"] .conn-action:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 100%, #000 8%);
+}
+
+/* Several GO 2s in range: an inset list, strongest signal first. A row connects to that one. */
+.picker {
+  display: none;
+  margin: 0 0 12px;
+  padding: 4px;
+  list-style: none;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+[data-conn="picking"] .picker {
+  display: block;
+}
+.picker li {
+  position: relative;
+}
+/* An inset hairline between rows, as in a grouped list. */
+.picker li + li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12px;
+  right: 12px;
+  height: 1px;
+  background: var(--separator);
+}
+.candidate {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 14px;
+  transition: background-color 0.15s var(--ease);
+}
+.candidate:hover {
+  background: var(--fill);
+}
+.candidate:active {
+  background: color-mix(in srgb, var(--fill) 100%, var(--ink) 6%);
+}
+.candidate .name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Signal strength: three rising bars, the unreached ones faint. */
+.signal {
+  flex: none;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.signal i {
+  width: 3px;
+  border-radius: 1px;
+  background: var(--ink-2);
+}
+.signal i:nth-child(1) {
+  height: 5px;
+}
+.signal i:nth-child(2) {
+  height: 8.5px;
+}
+.signal i:nth-child(3) {
+  height: 12px;
+}
+.signal[data-bars="1"] i:nth-child(n + 2),
+.signal[data-bars="2"] i:nth-child(3) {
+  background: color-mix(in srgb, var(--ink-3) 55%, transparent);
+}
+
 /* ---------- Connected: Calibration, Vibration, footer (spec §7.4) ---------- */
 
-/* Shown only while Connected; the not-Connected flyout is its own layout. */
+/* Shown only while Connected, once there are readings; the not-Connected flyout is its own layout. */
 .connected {
   display: none;
 }
-[data-conn="connected"] .connected {
+[data-stage="connected"] .connected {
   display: block;
 }
 
@@ -171,7 +280,9 @@
   margin-top: 16px;
 }
 
-.calibrate {
+/* The flyout's full-width button: Calibrate, and the one action while not Connected. */
+.calibrate,
+.conn-action {
   position: relative;
   overflow: hidden;
   width: 100%;
@@ -187,10 +298,12 @@
     opacity 0.2s var(--ease),
     transform 0.15s var(--ease);
 }
-.calibrate:not(:disabled):hover {
+.calibrate:not(:disabled):hover,
+.conn-action:not(:disabled):hover {
   background: color-mix(in srgb, var(--fill) 100%, var(--ink) 5%);
 }
-.calibrate:not(:disabled):active {
+.calibrate:not(:disabled):active,
+.conn-action:not(:disabled):active {
   transform: scale(0.985);
 }
 .calibrate:disabled {

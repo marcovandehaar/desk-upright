@@ -4,7 +4,7 @@
 import { invoke } from "@tauri-apps/api/core";
 
 import { bindText, setData, setVar } from "./dom";
-import { onView } from "./view";
+import { onView, send } from "./view";
 
 /** Mirrors core `sim::SimStatus`. */
 interface SimStatus {
@@ -48,6 +48,10 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("[data-control]")) 
   const kind = b.dataset.control as "sit" | "slouch" | "drop";
   b.addEventListener("click", () => void control({ kind }));
 }
+
+// Back to first run, as Settings' "Forget this device…" does, so first connect and the picker
+// can be tried again.
+document.querySelector("[data-forget]")!.addEventListener("click", () => void send({ kind: "forget" }));
 
 type ToggleKind = "walk" | "worn" | "charger" | "phoneHolds" | "secondDevice" | "failWrites";
 const toggles = new Map<ToggleKind, HTMLInputElement>();

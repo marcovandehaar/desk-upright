@@ -153,6 +153,8 @@ Variant A from [What do the Indicator and panel look like?](https://github.com/m
 | Looking | hollow grey | none | Looking for your GO 2 | It connects as soon as your GO 2 is free. |
 | Connecting / Reconnecting | hollow + spinning arc | none | Connecting… / Reconnecting… | Looking for your Upright GO 2. / The connection dropped. Trying again. |
 | Not connected | (puck hidden) | | Not connected | Connect to see your posture here. |
+| Searching (first connect, scanning) | (puck hidden) | | Connecting… | Looking for your Upright GO 2. |
+| Picker (first connect, several in range) | (puck hidden) | | Choose your GO 2 | N GO 2s are in range. Pick the one you wear. |
 | Not found (first connect, nothing in range) | (puck hidden) | | Not found | Your Upright GO 2 may be connected to the phone app. Close the app and try again. |
 
 ### 7.3 Tray icon
@@ -168,7 +170,7 @@ A Windows-style flyout above the tray, 360 px wide, with a **Mica** material (tr
 4. **Statistics:** a disclosure row, collapsed by default (§9).
 5. **Footer:** Hide floating indicator, **Disconnect**.
 
-When not Connected, the flyout shows only the state message and its single action (Connect, Stop looking or Cancel).
+When not Connected, the flyout shows only the state message and its single action (Connect, Stop looking or Cancel; **Try again** after Not found). The picker lists each GO 2 by name with signal bars, strongest first, above Cancel.
 
 **Settings view** (gear, Q36): **Start with Windows** (default off), **Connect automatically** (default on) and **Forget this device…** with a confirmation. A back chevron returns to the flyout.
 

@@ -131,6 +131,12 @@ h2:not(:first-child) {
   transform: scale(0.98);
 }
 
+.note {
+  font-size: 12px;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
 .row {
   display: flex;
   align-items: center;
