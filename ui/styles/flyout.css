@@ -1,7 +1,77 @@
 /* The flyout (spec §7.4). The window is Mica; the page itself stays transparent. */
 
 .flyout {
+  position: relative;
+  overflow: hidden;
+}
+
+/* ---------- Pages: the flyout itself, and Settings pushed over it (spec §7.4) ---------- */
+
+.page {
   padding: 18px;
+  transition:
+    transform var(--t-resize) var(--ease),
+    opacity var(--t-resize) var(--ease);
+}
+/* The page out of sight lies over the one in view, out of the flow, so the flyout is as tall as
+   the page in view. Settings waits off to the right; the flyout steps back to the left. */
+.page.settings,
+[data-page="settings"] .page.home {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.page.settings {
+  transform: translateX(100%);
+}
+[data-page="settings"] .page.settings {
+  position: relative;
+  transform: none;
+  pointer-events: auto;
+}
+[data-page="settings"] .page.home {
+  transform: translateX(-30%);
+  opacity: 0;
+}
+/* Reopened, the flyout is back on its first page at once. */
+[data-page-motion="false"] .page {
+  transition: none;
+}
+
+/* Small round buttons with just an icon: the gear, the back chevron. */
+.icon-button {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  transition:
+    background-color 0.15s var(--ease),
+    color 0.15s var(--ease);
+}
+.icon-button:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+.icon-button:active {
+  background: color-mix(in srgb, var(--fill) 100%, var(--ink) 6%);
+}
+.icon-button path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Windows' own icon font, so the gear is the one Windows uses for Settings. */
+.glyph {
+  font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets";
+  font-size: 15px;
+  line-height: 1;
 }
 
 /* Opening: a short rise and fade, like Windows' own tray flyouts. */
@@ -47,6 +117,11 @@
   font-size: 13px;
   color: var(--ink-2);
   text-wrap: pretty;
+}
+
+.gear {
+  align-self: flex-start;
+  margin: -2px -6px 0 -4px;
 }
 
 /* ---------- Battery ---------- */
@@ -535,30 +610,37 @@
 
 /* While Statistics open or close, the page lays out to the window's height, as it is right now:
    they take the room the rest leaves. The window's shortfall (--clipped) is kept, as at rest. */
-[data-sizing="window"][data-stage="connected"] .flyout {
+[data-sizing="stats"][data-stage="connected"] .flyout {
   display: flex;
   flex-direction: column;
   height: calc(100vh + var(--clipped, 0px));
 }
-[data-sizing="window"][data-stage="connected"] .connected,
-[data-sizing="window"][data-stage="connected"] .statistics {
+[data-sizing="stats"][data-stage="connected"] .page.home,
+[data-sizing="stats"][data-stage="connected"] .connected,
+[data-sizing="stats"][data-stage="connected"] .statistics {
   display: flex;
   flex-direction: column;
   flex: 1 1 0;
   min-height: 0;
 }
-[data-sizing="window"][data-stage="connected"] .head,
-[data-sizing="window"][data-stage="connected"] .connected > :not(.statistics),
-[data-sizing="window"][data-stage="connected"] .disclose {
+[data-sizing="stats"][data-stage="connected"] .page.home > :not(.connected),
+[data-sizing="stats"][data-stage="connected"] .connected > :not(.statistics),
+[data-sizing="stats"][data-stage="connected"] .disclose {
   flex: none;
 }
-[data-sizing="window"][data-stage="connected"] .stats-wrap {
+[data-sizing="stats"][data-stage="connected"] .stats-wrap {
   display: block;
   flex: 1 1 0;
   min-height: 0;
 }
-[data-sizing="window"][data-stage="connected"] .stats-wrap > .clip {
+[data-sizing="stats"][data-stage="connected"] .stats-wrap > .clip {
   height: 100%;
+}
+
+/* While a page slides in or the Forget question opens, the page sits at the top of the window as
+   it is right now, which reveals or trims its foot. */
+[data-sizing="page"] .flyout {
+  height: calc(100vh + var(--clipped, 0px));
 }
 
 .stats {
@@ -755,4 +837,118 @@
 }
 .foot .danger {
   color: var(--danger);
+}
+
+/* ---------- Settings (spec §7.4, §10) ---------- */
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  margin: -4px 0 0 -6px;
+}
+.nav-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* A grouped list, like the Vibration tile: rows split by an inset hairline. */
+.group {
+  margin-top: 14px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+.group > .row {
+  position: relative;
+  padding: 12px 14px;
+}
+.group > .row + .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+  background: var(--separator);
+}
+
+.forget {
+  display: block;
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--danger);
+  transition: background-color 0.15s var(--ease);
+}
+.forget:not(:disabled):hover {
+  background: var(--fill);
+}
+.forget:disabled {
+  color: var(--ink-3);
+}
+
+/* The question takes the button's place, and settles in. */
+.forget-question {
+  display: none;
+  padding: 12px 14px 14px;
+}
+[data-asking-to-forget="true"] .forget {
+  display: none;
+}
+[data-asking-to-forget="true"] .forget-question {
+  display: block;
+  animation: swap var(--t-panel) var(--ease);
+}
+.question-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.forget-question .note {
+  margin-top: 2px;
+  text-wrap: pretty;
+}
+.question-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.question-actions button {
+  height: 32px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--fill);
+  transition: background-color 0.15s var(--ease);
+}
+.question-actions button:hover {
+  background: color-mix(in srgb, var(--fill) 100%, var(--ink) 5%);
+}
+/* Only the step that can't be undone is red. */
+.question-actions .destructive {
+  background: var(--danger);
+  color: #fff;
+}
+.question-actions .destructive:hover {
+  background: color-mix(in srgb, var(--danger) 100%, #000 8%);
+}
+
+.footnote {
+  margin: 8px 14px 0;
+  font-size: 12px;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+[data-remembered="true"] .none-note,
+[data-remembered="false"] .remembered-note,
+:root:not([data-remembered]) .footnote {
+  display: none;
 }

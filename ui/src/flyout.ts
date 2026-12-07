@@ -12,7 +12,7 @@ const panel = document.querySelector<HTMLElement>(".flyout")!;
 const battery = document.querySelector<HTMLElement>(".battery")!;
 const calibrate = document.querySelector<HTMLButtonElement>(".calibrate")!;
 const calibrationLabel = calibrate.querySelector<HTMLElement>(".label")!;
-const vibrationSwitch = document.querySelector<HTMLButtonElement>(".switch")!;
+const vibrationSwitch = document.querySelector<HTMLButtonElement>("[data-action=vibration]")!;
 const delays = [...document.querySelectorAll<HTMLButtonElement>("[data-delay]")];
 const reminder = document.querySelector<HTMLElement>(".reminder-wrap")!;
 const titles = document.querySelector<HTMLElement>(".titles")!;
@@ -24,6 +24,15 @@ const disclose = document.querySelector<HTMLButtonElement>(".disclose")!;
 const statsWrap = document.querySelector<HTMLElement>(".stats-wrap")!;
 const stats = statsWrap.querySelector<HTMLElement>(".stats")!;
 const week = document.querySelector<HTMLOListElement>(".week")!;
+const home = document.querySelector<HTMLElement>(".page.home")!;
+const settings = document.querySelector<HTMLElement>(".page.settings")!;
+const gear = document.querySelector<HTMLButtonElement>(".gear")!;
+const back = document.querySelector<HTMLButtonElement>(".back")!;
+const startSwitch = document.querySelector<HTMLButtonElement>("[data-action=startWithWindows]")!;
+const autoSwitch = document.querySelector<HTMLButtonElement>("[data-action=connectAutomatically]")!;
+const forget = document.querySelector<HTMLButtonElement>(".forget")!;
+const forgetQuestion = document.querySelector<HTMLElement>(".forget-question")!;
+const cancelForget = document.querySelector<HTMLButtonElement>("[data-action=cancelForget]")!;
 document.getElementById("badge")!.insertAdjacentHTML("afterbegin", figure(24));
 
 /** The last view, for the controls' click handlers. */
@@ -32,6 +41,10 @@ let view: ViewState | null = null;
 /** Whether Statistics are open. Only this window cares: collapsed at start, then as the user left
  *  it, for as long as the app runs. */
 let statsOpen = false;
+
+/** Which page shows: the flyout itself, or Settings over it. Back to the flyout whenever it opens. */
+type Page = "home" | "settings";
+let page: Page = "home";
 
 /** Which segment holds the delay; -1 when the Device holds a value that isn't one of the four. */
 function delayIndex(delay: number | null): number {
@@ -101,6 +114,7 @@ function render(v: ViewState): void {
   }
 
   renderStats(v.stats);
+  renderSettings(v);
 
   bindText("indicatorAction", v.settings.indicatorShown ? "Hide floating indicator" : "Show floating indicator");
 }
@@ -111,8 +125,8 @@ function renderStats(s: StatsView): void {
   // The first posture of the day swaps the empty-day line for the taller summary: while open, the
   // window follows that as smoothly as it follows opening.
   const { statsEmpty: wasEmpty, stage } = document.documentElement.dataset;
-  if (statsOpen && stage === "connected" && wasEmpty !== undefined && wasEmpty !== String(s.empty)) {
-    resizeForStats(() => setData("statsEmpty", s.empty));
+  if (statsOpen && stage === "connected" && page === "home" && wasEmpty !== undefined && wasEmpty !== String(s.empty)) {
+    tweenWindow(STATS_SIZING, () => setData("statsEmpty", s.empty));
   } else {
     setData("statsEmpty", s.empty);
   }
@@ -157,7 +171,7 @@ function chartHeight(): number {
 }
 
 function setStatsOpen(open: boolean): void {
-  resizeForStats(() => {
+  tweenWindow(STATS_SIZING, () => {
     statsOpen = open;
     setData("statsOpen", open);
     disclose.setAttribute("aria-expanded", String(open));
@@ -166,6 +180,80 @@ function setStatsOpen(open: boolean): void {
     // Opening, the bars rise into place.
     if (open && !reducedMotion.matches) replay(week, "rising");
   });
+}
+
+/** The flyout's height with Statistics as they now are: the rest, plus them if open. */
+function statsHeight(): number {
+  const rest = panel.getBoundingClientRect().height - statsWrap.getBoundingClientRect().height;
+  return rest + (statsOpen ? stats.offsetHeight : 0);
+}
+
+// ---- Settings ----
+
+/** Forget was confirmed: the flyout comes back once the core has forgotten the GO 2, so it slides
+ *  in already showing Not connected, and the window tweens to that height. */
+let forgetting = false;
+
+function renderSettings(v: ViewState): void {
+  setAttr(startSwitch, "aria-checked", String(v.settings.startWithWindows));
+  setAttr(autoSwitch, "aria-checked", String(v.settings.connectAutomatically));
+  setData("remembered", v.settings.hasRememberedDevice);
+  forget.disabled = !v.settings.hasRememberedDevice;
+  if (!v.settings.hasRememberedDevice) {
+    if (forgetting) {
+      forgetting = false;
+      showPage("home");
+    } else {
+      // Forgotten from elsewhere (the simulator, say): the question goes with it.
+      askToForget(false);
+    }
+  }
+}
+
+/** Push Settings in from the gear, or go back to the flyout. The window follows the new page's
+ *  height as it slides in. */
+function showPage(next: Page, motion = true): void {
+  if (next === page) return;
+  const change = (): void => {
+    page = next;
+    setData("page", next);
+    // The page out of sight is out of reach for keyboard and screen reader too.
+    home.inert = next !== "home";
+    settings.inert = next !== "settings";
+    if (next === "home") setAskingToForget(false);
+  };
+  if (!motion) {
+    setData("pageMotion", false);
+    change();
+    requestAnimationFrame(() => requestAnimationFrame(() => setData("pageMotion", true)));
+    return;
+  }
+  tweenWindow(PAGE_SIZING, change);
+  (next === "settings" ? back : gear).focus({ preventScroll: true });
+}
+
+/** The flyout's height with the current page in place. */
+function pageHeight(): number {
+  return (page === "home" ? home : settings).offsetHeight;
+}
+
+/** Forget this device… asks first: the question takes the button's place. Opening, Cancel takes
+ *  focus, the safe choice; closing, focus goes back to the button if it was in the question. */
+let askingToForget = false;
+function askToForget(on: boolean): void {
+  if (on === askingToForget) return;
+  const hadFocus = forgetQuestion.contains(document.activeElement);
+  if (page === "settings") tweenWindow(PAGE_SIZING, () => setAskingToForget(on));
+  else setAskingToForget(on);
+  if (on) cancelForget.focus({ preventScroll: true });
+  else if (hadFocus) (forget.disabled ? back : forget).focus({ preventScroll: true });
+}
+
+function setAskingToForget(on: boolean): void {
+  askingToForget = on;
+  setData("askingToForget", on);
+  forgetQuestion.inert = !on;
+  forget.inert = on;
 }
 
 /** Which layout shows: the Connected flyout once it has readings, else the state's one action. */
@@ -240,6 +328,29 @@ document.addEventListener("click", (e) => {
     case "statistics":
       setStatsOpen(!statsOpen);
       break;
+    case "settings":
+      showPage("settings");
+      break;
+    case "back":
+      showPage("home");
+      break;
+    case "startWithWindows":
+      void send({ kind: "setStartWithWindows", value: !view.settings.startWithWindows });
+      break;
+    case "connectAutomatically":
+      void send({ kind: "setConnectAutomatically", value: !view.settings.connectAutomatically });
+      break;
+    case "forget":
+      askToForget(true);
+      break;
+    case "cancelForget":
+      askToForget(false);
+      break;
+    case "confirmForget":
+      // Back to first run; the flyout returns showing Not connected, with Connect (renderSettings).
+      forgetting = true;
+      void send({ kind: "forget" });
+      break;
     case "connAction":
       // The action's name is the intent it sends: connect, stopLooking or cancel.
       if (view.action !== "none") void send({ kind: view.action });
@@ -270,21 +381,30 @@ function reportHeight(force = false): void {
   void invoke("set_flyout_height", { height });
 }
 new ResizeObserver(() => {
-  if (!resizing) reportHeight();
+  if (resizing === null) reportHeight();
 }).observe(panel);
 
-// Statistics open and close by the window, not by the content. Content that animates its own
-// height runs a frame ahead of the window, which only follows over IPC, so the footer would be cut
-// off all the way open. Instead the window's height is tweened here, and meanwhile the page lays
-// out to the window it actually has (data-sizing="window"): the Statistics take whatever room the
-// rest leaves, so header and footer stay whole and in place on every frame.
-const RESIZE_MS = 300;
+// Statistics opening, a page sliding in, the Forget question: these move the window, not just the
+// content. Content that animates its own height runs a frame ahead of the window, which only
+// follows over IPC, so the footer would be cut off all the way. Instead the window's height is
+// tweened here, and meanwhile the page lays out to the window it actually has (data-sizing):
+//   - "stats": the Statistics take whatever room the rest leaves, so header and footer stay whole
+//     and in place on every frame;
+//   - "page": the page sits at the top and the window reveals or trims its foot.
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let resizing: number | null = null;
 let ease: ((t: number) => number) | null = null;
 
-/** Apply `change` to the Statistics and tween the window to the height it leaves them needing. */
-function resizeForStats(change: () => void): void {
+/** How the page lays out while the window tweens, and the height it wants once `change` is made. */
+interface Sizing {
+  mode: "stats" | "page";
+  height: () => number;
+}
+const STATS_SIZING: Sizing = { mode: "stats", height: statsHeight };
+const PAGE_SIZING: Sizing = { mode: "page", height: pageHeight };
+
+/** Make `change`, and tween the window to the height the page then wants. */
+function tweenWindow(sizing: Sizing, change: () => void): void {
   if (resizing === null) {
     // The window's client area falls short of the height it is given (by its invisible frame);
     // laid out to the window, the page keeps that same shortfall so nothing shifts at either end.
@@ -295,25 +415,25 @@ function resizeForStats(change: () => void): void {
   }
   const from = panel.getBoundingClientRect().height;
   // From here the page follows the window, so the change can't push anything out of it.
-  setData("sizing", "window");
+  setData("sizing", sizing.mode);
   change();
-  const rest = panel.getBoundingClientRect().height - statsWrap.getBoundingClientRect().height;
   // Rounded up, as the page reports its height, so the hand-back at the end moves nothing.
-  const target = Math.ceil(rest + (statsOpen ? stats.offsetHeight : 0));
+  const to = Math.ceil(sizing.height());
   const finish = (): void => {
     stopResizing();
     reportHeight(true);
   };
-  if (reducedMotion.matches || Math.abs(target - from) < 1) {
+  if (reducedMotion.matches || Math.abs(to - from) < 1) {
     finish();
     return;
   }
   ease ??= cssEase();
   const curve = ease;
+  const duration = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--t-resize")) * 1000;
   const start = performance.now();
   const step = (now: number): void => {
-    const t = Math.min(1, (now - start) / RESIZE_MS);
-    const height = from + (target - from) * curve(t);
+    const t = Math.min(1, (now - start) / duration);
+    const height = from + (to - from) * curve(t);
     reported = Math.ceil(height);
     void invoke("set_flyout_height", { height });
     if (t < 1) resizing = requestAnimationFrame(step);
@@ -351,6 +471,7 @@ function cssEase(): (t: number) => number {
 // throttled while the window was hidden.
 void listen("flyout-shown", () => {
   stopResizing();
+  showPage("home", false);
   reportHeight(true);
   replay(panel, "entering");
 });

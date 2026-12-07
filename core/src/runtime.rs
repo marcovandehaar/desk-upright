@@ -234,12 +234,14 @@ impl<D: Device, S: Shell> Runtime<D, S> {
             Intent::DismissReminder => self.engine.dismiss_reminder(),
             Intent::SetVibration(on) => self.engine.set_vibration(on, now),
             Intent::SetDelay(s) => self.engine.set_delay(s, now),
-            Intent::SetStartWithWindows(on) => {
-                if self.shell.set_start_with_windows(on).is_ok() {
+            Intent::SetStartWithWindows(on) => match self.shell.set_start_with_windows(on) {
+                Ok(()) => {
                     self.settings.start_with_windows = on;
                     self.save_settings();
                 }
-            }
+                // The setting stays as it was, so the switch turns back by itself.
+                Err(e) => eprintln!("couldn't change Start with Windows: {e:#}"),
+            },
             Intent::SetConnectAutomatically(on) => {
                 self.settings.connect_automatically = on;
                 self.save_settings();

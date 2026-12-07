@@ -34,7 +34,7 @@ That's short for `npx tauri dev -- -- --simulate`: everything after the second `
 
 **With a real Device**, run `npm run tauri dev`. The Bluetooth layer is still being built, so for now use the simulator.
 
-To try first connect again, press **Forget the GO 2** in the simulator window, then **Connect** in the flyout. Desk Upright connects to the one simulated GO 2. It shows the picker when **Second GO 2 in range** is on, or Not found after about 10 s while **Phone app holds the GO 2** is on (and the second GO 2 is off).
+To try first connect again, use **Forget this device…** in Settings (the gear in the flyout) or **Forget the GO 2** in the simulator window, then **Connect** in the flyout. Desk Upright connects to the one simulated GO 2. It shows the picker when **Second GO 2 in range** is on, or Not found after about 10 s while **Phone app holds the GO 2** is on (and the second GO 2 is off).
 
 Desk Upright lives in the tray: left-click the dot to open it, right-click for the menu. Settings and Statistics are stored in `%APPDATA%\Desk Upright\`; the simulator keeps its own in a `Simulator` subfolder.
 

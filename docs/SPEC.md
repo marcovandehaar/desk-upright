@@ -204,7 +204,7 @@ Decided in [What do Statistics count, keep, and show?](https://github.com/marcov
 - **Folder:** `%APPDATA%\Desk Upright\`. Use the platform config directory via Tauri's path API, so other OSes work later.
   - `settings.json`: start with Windows, connect automatically, floating indicator shown, puck position, Remembered Device id. Read at startup, written on change. No file watching.
   - `statistics.json`: daily records (§9).
-- **Start with Windows** adds or removes the per-user login entry when toggled, via the Tauri autostart plugin or the registry `Run` key.
+- **Start with Windows** adds or removes the per-user login entry (the registry `Run` key, never machine-wide) when toggled. The simulator has its own entry, "Desk Upright (Simulator)", which starts it with `--simulate`.
 - **Fixed in v1, not settings:** debounce 3 s, Not-worn margin 35°, silence watchdog 10 s, UI angle throttle 30 Hz.
 
 ## 11. Development and testing

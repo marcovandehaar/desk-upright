@@ -9,95 +9,143 @@
   </head>
   <body>
     <main class="flyout" aria-label="Desk Upright">
-      <header class="head">
-        <div class="badge state-disc" id="badge"><span class="spinner" aria-hidden="true"></span></div>
-        <div class="titles" aria-live="polite">
-          <h1 class="title" data-bind="title"></h1>
-          <p class="detail" data-bind="detail"></p>
-        </div>
-        <div class="battery" role="img">
-          <span class="cell" aria-hidden="true"><i></i></span>
-          <span data-bind="battery"></span>
-        </div>
-      </header>
-
-      <!-- Not Connected: the state message above, its one action here (and the picker, when several
-           GO 2s are in range). -->
-      <div class="not-connected">
-        <ul class="picker" aria-label="GO 2s in range"></ul>
-        <button class="conn-action" data-action="connAction" data-bind="actionLabel"></button>
-      </div>
-
-      <div class="connected">
-        <div class="collapsible reminder-wrap" inert>
-          <div class="clip">
-            <div class="reminder">
-              <p><b>Recalibrate?</b> Your GO 2 just came off the charger.</p>
-              <button class="dismiss" data-action="dismissReminder" aria-label="Dismiss">
-                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" /></svg>
-              </button>
-            </div>
+      <!-- The flyout itself; Settings slides in over it from the gear. -->
+      <div class="page home">
+        <header class="head">
+          <div class="badge state-disc" id="badge"><span class="spinner" aria-hidden="true"></span></div>
+          <div class="titles" aria-live="polite">
+            <h1 class="title" data-bind="title"></h1>
+            <p class="detail" data-bind="detail"></p>
           </div>
-        </div>
-
-        <section class="calibration">
-          <button class="calibrate" data-action="calibrate">
-            <span class="bar" aria-hidden="true"></span>
-            <span class="label" data-bind="calibrationLabel" aria-live="polite"></span>
+          <div class="battery" role="img">
+            <span class="cell" aria-hidden="true"><i></i></span>
+            <span data-bind="battery"></span>
+          </div>
+          <button class="gear icon-button" data-action="settings" aria-label="Settings">
+            <span class="glyph" aria-hidden="true">&#xE713;</span>
           </button>
-          <p class="hint" data-bind="calibrationHint"></p>
-        </section>
+        </header>
 
-        <section class="tile">
-          <div class="row">
-            <div>
-              <div class="tile-title" id="vibration-title">Vibration</div>
-              <div class="note" data-bind="vibrationNote"></div>
-            </div>
-            <button class="switch" role="switch" aria-checked="false" aria-labelledby="vibration-title" data-action="vibration"></button>
-          </div>
-          <div class="delay">
-            <span class="delay-title" id="delay-title">Delay</span>
-            <div class="segmented" role="radiogroup" aria-labelledby="delay-title">
-              <span class="thumb" aria-hidden="true"></span>
-              <button role="radio" aria-checked="false" data-delay="5">5 s</button>
-              <button role="radio" aria-checked="false" data-delay="15">15 s</button>
-              <button role="radio" aria-checked="false" data-delay="30">30 s</button>
-              <button role="radio" aria-checked="false" data-delay="60">60 s</button>
-            </div>
-          </div>
-        </section>
+        <!-- Not Connected: the state message above, its one action here (and the picker, when several
+             GO 2s are in range). -->
+        <div class="not-connected">
+          <ul class="picker" aria-label="GO 2s in range"></ul>
+          <button class="conn-action" data-action="connAction" data-bind="actionLabel"></button>
+        </div>
 
-        <!-- Statistics, on request (spec §9): collapsed until asked for. -->
-        <section class="statistics">
-          <button class="disclose" data-action="statistics" aria-expanded="false" aria-controls="stats">
-            <span>Statistics</span>
-            <svg class="chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" /></svg>
-          </button>
-          <div class="collapsible stats-wrap" id="stats" inert>
+        <div class="connected">
+          <div class="collapsible reminder-wrap" inert>
             <div class="clip">
-              <div class="stats">
-                <div class="today">
-                  <p class="lead">You sat upright <b data-bind="uprightPct"></b> of the time today.</p>
-                  <div class="ratio" aria-hidden="true"><i class="u"></i><i class="s"></i></div>
-                  <div class="legend">
-                    <span><i class="key u" aria-hidden="true"></i>Upright <b data-bind="uprightTime"></b></span>
-                    <span><i class="key s" aria-hidden="true"></i>Slouching <b data-bind="slouchTime"></b></span>
-                  </div>
-                  <p class="buzzes" data-bind="buzzes"></p>
-                </div>
-                <p class="empty-day">No posture recorded yet today. Wear your GO&nbsp;2 while connected to start.</p>
-                <ol class="week" aria-label="Last 7 days"></ol>
+              <div class="reminder">
+                <p><b>Recalibrate?</b> Your GO 2 just came off the charger.</p>
+                <button class="dismiss" data-action="dismissReminder" aria-label="Dismiss">
+                  <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" /></svg>
+                </button>
               </div>
             </div>
           </div>
-        </section>
 
-        <footer class="foot">
-          <button class="quiet" data-action="indicator" data-bind="indicatorAction"></button>
-          <button class="danger" data-action="disconnect">Disconnect</button>
-        </footer>
+          <section class="calibration">
+            <button class="calibrate" data-action="calibrate">
+              <span class="bar" aria-hidden="true"></span>
+              <span class="label" data-bind="calibrationLabel" aria-live="polite"></span>
+            </button>
+            <p class="hint" data-bind="calibrationHint"></p>
+          </section>
+
+          <section class="tile">
+            <div class="row">
+              <div>
+                <div class="tile-title" id="vibration-title">Vibration</div>
+                <div class="note" data-bind="vibrationNote"></div>
+              </div>
+              <button class="switch" role="switch" aria-checked="false" aria-labelledby="vibration-title" data-action="vibration"></button>
+            </div>
+            <div class="delay">
+              <span class="delay-title" id="delay-title">Delay</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="delay-title">
+                <span class="thumb" aria-hidden="true"></span>
+                <button role="radio" aria-checked="false" data-delay="5">5 s</button>
+                <button role="radio" aria-checked="false" data-delay="15">15 s</button>
+                <button role="radio" aria-checked="false" data-delay="30">30 s</button>
+                <button role="radio" aria-checked="false" data-delay="60">60 s</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Statistics, on request (spec §9): collapsed until asked for. -->
+          <section class="statistics">
+            <button class="disclose" data-action="statistics" aria-expanded="false" aria-controls="stats">
+              <span>Statistics</span>
+              <svg class="chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" /></svg>
+            </button>
+            <div class="collapsible stats-wrap" id="stats" inert>
+              <div class="clip">
+                <div class="stats">
+                  <div class="today">
+                    <p class="lead">You sat upright <b data-bind="uprightPct"></b> of the time today.</p>
+                    <div class="ratio" aria-hidden="true"><i class="u"></i><i class="s"></i></div>
+                    <div class="legend">
+                      <span><i class="key u" aria-hidden="true"></i>Upright <b data-bind="uprightTime"></b></span>
+                      <span><i class="key s" aria-hidden="true"></i>Slouching <b data-bind="slouchTime"></b></span>
+                    </div>
+                    <p class="buzzes" data-bind="buzzes"></p>
+                  </div>
+                  <p class="empty-day">No posture recorded yet today. Wear your GO&nbsp;2 while connected to start.</p>
+                  <ol class="week" aria-label="Last 7 days"></ol>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <footer class="foot">
+            <button class="quiet" data-action="indicator" data-bind="indicatorAction"></button>
+            <button class="danger" data-action="disconnect">Disconnect</button>
+          </footer>
+        </div>
       </div>
+
+      <!-- Settings (spec §7.4, §10). The back chevron returns to the flyout. -->
+      <section class="page settings" aria-labelledby="settings-title" inert>
+        <header class="nav">
+          <button class="back icon-button" data-action="back" aria-label="Back">
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5" /></svg>
+          </button>
+          <h1 class="nav-title" id="settings-title">Settings</h1>
+        </header>
+
+        <div class="group">
+          <div class="row">
+            <div>
+              <div class="tile-title" id="start-title">Start with Windows</div>
+              <div class="note">Open Desk Upright when you sign in.</div>
+            </div>
+            <button class="switch" role="switch" aria-checked="false" aria-labelledby="start-title" data-action="startWithWindows"></button>
+          </div>
+          <div class="row">
+            <div>
+              <div class="tile-title" id="auto-title">Connect automatically</div>
+              <div class="note">Look for your GO&nbsp;2 at startup.</div>
+            </div>
+            <button class="switch" role="switch" aria-checked="false" aria-labelledby="auto-title" data-action="connectAutomatically"></button>
+          </div>
+        </div>
+
+        <!-- Forgetting asks first: the question takes the button's place. -->
+        <div class="group forget-group">
+          <button class="forget" data-action="forget">Forget this device…</button>
+          <div class="forget-question" role="group" inert aria-labelledby="forget-question-title" aria-describedby="forget-question-body">
+            <p class="question-title" id="forget-question-title">Forget your GO&nbsp;2?</p>
+            <p class="note" id="forget-question-body">Desk Upright stops connecting to it. To use a GO&nbsp;2 again, press Connect.</p>
+            <div class="question-actions">
+              <button class="secondary" data-action="cancelForget">Cancel</button>
+              <button class="destructive" data-action="confirmForget">Forget</button>
+            </div>
+          </div>
+        </div>
+        <p class="footnote remembered-note">Desk Upright connects only to this GO&nbsp;2 until you forget it.</p>
+        <p class="footnote none-note">Desk Upright doesn’t remember a GO&nbsp;2 yet. It remembers the first one you connect to.</p>
+      </section>
     </main>
   </body>
 </html>

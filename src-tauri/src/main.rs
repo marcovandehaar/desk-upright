@@ -15,7 +15,6 @@ use desk_upright_core::sim::SimDevice;
 use desk_upright_core::store::Store;
 use desk_upright_core::view::ViewState;
 use tauri::{AppHandle, Manager, RunEvent, State};
-use tauri_plugin_autostart::MacosLauncher;
 
 use crate::flyout::Flyout;
 use crate::puck::Puck;
@@ -69,7 +68,6 @@ fn main() {
             }
             flyout::show(app, None);
         }))
-        .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
         .manage(Flyout::new())
         .manage(Puck::new())
         .invoke_handler(tauri::generate_handler![
@@ -94,7 +92,8 @@ fn main() {
             let device = SimDevice::new();
             app.manage(device.clone());
             simulator::build(&handle)?;
-            let (runtime, intents) = Runtime::new(device, TauriShell::new(handle.clone(), tray, last), store);
+            let shell = TauriShell::new(handle.clone(), tray, last, shell::login_entry(simulate)?);
+            let (runtime, intents) = Runtime::new(device, shell, store);
             app.manage(Intents(intents));
             puck::build(&handle, runtime.settings().puck_position)?;
             tauri::async_runtime::spawn(runtime.run());

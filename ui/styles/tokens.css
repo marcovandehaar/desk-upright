@@ -21,6 +21,8 @@
   --spring: cubic-bezier(0.34, 1.32, 0.64, 1);
   --t-colour: 0.5s;
   --t-panel: 0.24s;
+  /* Changes that resize the flyout window (Statistics, Settings): the window tweens over the same. */
+  --t-resize: 0.3s;
 
   /* Light */
   --ink: #1d1d1f;
