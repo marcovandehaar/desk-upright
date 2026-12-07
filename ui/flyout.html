@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-mode="off" data-battery="none">
+<html lang="en" data-mode="off" data-conn="notConnected" data-battery="none">
   <head>
     <meta charset="utf-8" />
     <title>Desk Upright</title>
@@ -20,6 +20,52 @@
           <span data-bind="battery"></span>
         </div>
       </header>
+
+      <div class="connected">
+        <div class="collapsible reminder-wrap" inert>
+          <div class="clip">
+            <div class="reminder">
+              <p><b>Recalibrate?</b> Your GO 2 just came off the charger.</p>
+              <button class="dismiss" data-action="dismissReminder" aria-label="Dismiss">
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <section class="calibration">
+          <button class="calibrate" data-action="calibrate">
+            <span class="bar" aria-hidden="true"></span>
+            <span class="label" data-bind="calibrationLabel" aria-live="polite"></span>
+          </button>
+          <p class="hint" data-bind="calibrationHint"></p>
+        </section>
+
+        <section class="tile">
+          <div class="row">
+            <div>
+              <div class="tile-title" id="vibration-title">Vibration</div>
+              <div class="note" data-bind="vibrationNote"></div>
+            </div>
+            <button class="switch" role="switch" aria-checked="false" aria-labelledby="vibration-title" data-action="vibration"></button>
+          </div>
+          <div class="delay">
+            <span class="delay-title" id="delay-title">Delay</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="delay-title">
+              <span class="thumb" aria-hidden="true"></span>
+              <button role="radio" aria-checked="false" data-delay="5">5 s</button>
+              <button role="radio" aria-checked="false" data-delay="15">15 s</button>
+              <button role="radio" aria-checked="false" data-delay="30">30 s</button>
+              <button role="radio" aria-checked="false" data-delay="60">60 s</button>
+            </div>
+          </div>
+        </section>
+
+        <footer class="foot">
+          <button class="quiet" data-action="indicator" data-bind="indicatorAction"></button>
+          <button class="danger" data-action="disconnect">Disconnect</button>
+        </footer>
+      </div>
     </main>
   </body>
 </html>

@@ -32,6 +32,8 @@ export interface CalibrationView {
   hint: string;
   primary: boolean;
   enabled: boolean;
+  /** The flow is running (countdown, Calibrating, Calibrated). */
+  busy: boolean;
 }
 
 export interface WeekDay {

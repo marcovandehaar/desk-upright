@@ -60,6 +60,8 @@ pub struct CalibrationView {
     /// Filled blue "Calibrate" when not calibrated, grey "Recalibrate" otherwise.
     pub primary: bool,
     pub enabled: bool,
+    /// The flow is running (countdown, Calibrating, Calibrated): the button shows its progress.
+    pub busy: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -202,10 +204,11 @@ pub fn build(conn: &ConnState, snap: Option<&Snapshot>, stats: &Statistics, sett
         }
     }
 
-    let reminder = snap.is_some_and(|p| p.recalibrate_reminder);
+    let calibration = calibration_view(snap);
+    // Offered only when Calibrate would work: not mid-flow, not on the charger.
+    let reminder = snap.is_some_and(|p| p.recalibrate_reminder) && calibration.enabled;
     let puck_detail = if reminder && matches!(mode, "upright" | "notWorn") { s("Recalibrate?") } else { detail.clone() };
 
-    let calibration = calibration_view(snap);
     let vibration = snap.and_then(|p| p.vibration);
     let delay = snap.and_then(|p| p.delay);
     let vibration_note = match (vibration, delay) {
@@ -274,6 +277,7 @@ fn calibration_view(snap: Option<&Snapshot>) -> CalibrationView {
             hint: String::new(),
             primary: false,
             enabled: false,
+            busy: false,
         };
     };
     let calibrated = !matches!(p.mode, Mode::NotCalibrated);
@@ -301,6 +305,7 @@ fn calibration_view(snap: Option<&Snapshot>) -> CalibrationView {
         hint: hint.into(),
         primary: !calibrated && !busy,
         enabled: !busy && !matches!(p.mode, Mode::Charging | Mode::Waiting),
+        busy,
     }
 }
 

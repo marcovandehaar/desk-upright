@@ -16,6 +16,7 @@ interface SimStatus {
   worn: boolean;
   phoneHolds: boolean;
   secondDevice: boolean;
+  failWrites: boolean;
   battery: number;
   posture: "upright" | "slouching" | "buzzing";
   calibration: "notCalibrated" | "calibrating" | "calibrated";
@@ -36,7 +37,8 @@ type SimControl =
   | { kind: "phoneHolds"; value: boolean }
   | { kind: "worn"; value: boolean }
   | { kind: "battery"; value: number }
-  | { kind: "secondDevice"; value: boolean };
+  | { kind: "secondDevice"; value: boolean }
+  | { kind: "failWrites"; value: boolean };
 
 const control = (c: SimControl) => invoke("sim_control", { control: c });
 
@@ -47,7 +49,7 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("[data-control]")) 
   b.addEventListener("click", () => void control({ kind }));
 }
 
-type ToggleKind = "walk" | "worn" | "charger" | "phoneHolds" | "secondDevice";
+type ToggleKind = "walk" | "worn" | "charger" | "phoneHolds" | "secondDevice" | "failWrites";
 const toggles = new Map<ToggleKind, HTMLInputElement>();
 for (const t of document.querySelectorAll<HTMLInputElement>("[data-toggle]")) {
   const kind = t.dataset.toggle as ToggleKind;
@@ -106,6 +108,7 @@ function renderStatus(s: SimStatus): void {
     charger: s.charging,
     phoneHolds: s.phoneHolds,
     secondDevice: s.secondDevice,
+    failWrites: s.failWrites,
   };
   for (const [kind, el] of toggles) {
     if (held !== el) el.checked = state[kind];

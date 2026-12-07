@@ -29,6 +29,8 @@
   --separator: rgba(60, 60, 67, 0.13);
   --fill: rgba(118, 118, 128, 0.12);
   --card: rgba(255, 255, 255, 0.62);
+  /* A part that sits raised above its control's track, like a segmented control's thumb. */
+  --raised: #fff;
   --danger: #d22525;
 
   /* The colour of the current state; windows set data-mode on <html>. */
@@ -45,6 +47,7 @@
     --separator: rgba(255, 255, 255, 0.09);
     --fill: rgba(120, 120, 128, 0.24);
     --card: rgba(255, 255, 255, 0.06);
+    --raised: #636366;
     --danger: #ff6b5e;
   }
 }

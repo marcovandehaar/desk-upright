@@ -39,6 +39,8 @@ pub enum SimControl {
     Battery(u8),
     /// A second GO 2 in range, to exercise the picker.
     SecondDevice(bool),
+    /// The Device refuses every write (Calibrate, Vibration, delay), to exercise the revert.
+    FailWrites(bool),
 }
 
 /// Read-only summary for the control surface.
@@ -53,6 +55,7 @@ pub struct SimStatus {
     pub worn: bool,
     pub phone_holds: bool,
     pub second_device: bool,
+    pub fail_writes: bool,
     pub battery: u8,
     /// The firmware's own verdict: upright | slouching | buzzing.
     pub posture: &'static str,
@@ -80,6 +83,7 @@ struct World {
     worn: bool,
     phone_holds: bool,
     second: bool,
+    fail_writes: bool,
     battery: u8,
     vibration: bool,
     delay: u16,
@@ -108,6 +112,7 @@ impl World {
             worn: true,
             phone_holds: false,
             second: false,
+            fail_writes: false,
             battery: 80,
             vibration: true,
             delay: 15,
@@ -304,6 +309,7 @@ impl SimDevice {
                 w.emit(DeviceEvent::Battery(Battery::Percent(b)));
             }
             SimControl::SecondDevice(on) => w.second = on,
+            SimControl::FailWrites(on) => w.fail_writes = on,
         }
     }
 
@@ -318,6 +324,7 @@ impl SimDevice {
             worn: w.worn,
             phone_holds: w.phone_holds,
             second_device: w.second,
+            fail_writes: w.fail_writes,
             battery: w.battery,
             posture: match w.raw {
                 RawPosture::Upright => "upright",
@@ -408,6 +415,9 @@ impl Link for SimLink {
         let mut w = self.world.lock().unwrap();
         if !self.is_current(&w) {
             anyhow::bail!("not connected");
+        }
+        if w.fail_writes {
+            anyhow::bail!("the simulated GO 2 refused the write");
         }
         match command {
             DeviceCommand::Calibrate => {
