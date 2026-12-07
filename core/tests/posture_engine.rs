@@ -224,11 +224,26 @@ fn lean_progress_runs_from_upright_to_the_threshold() {
     s.event(DeviceEvent::Angle([32.5, 0.0, 0.0]));
     let snap = s.engine.snapshot(s.now);
     assert_eq!((snap.lean, snap.over_threshold), (0.5, false));
-    s.event(DeviceEvent::Angle([47.0, 0.0, 0.0]));
+    s.event(DeviceEvent::Angle([40.0, 0.0, 0.0]));
     let snap = s.engine.snapshot(s.now);
-    assert_eq!((snap.lean, snap.over_threshold), (1.0, true));
+    assert_eq!((snap.lean, snap.over_threshold), (1.0, false));
     s.event(DeviceEvent::Angle([20.0, 0.0, 0.0]));
     assert_eq!(s.engine.snapshot(s.now).lean, 0.0);
+}
+
+#[test]
+fn lean_progress_keeps_growing_past_the_threshold_up_to_a_limit() {
+    let mut s = Session::connected();
+    // Upright 25°, threshold 40°: a quarter of the span past it.
+    s.event(DeviceEvent::Angle([43.75, 0.0, 0.0]));
+    let snap = s.engine.snapshot(s.now);
+    assert_eq!((snap.lean, snap.over_threshold), (1.25, true));
+    s.event(DeviceEvent::Angle([60.0, 0.0, 0.0]));
+    let far = s.engine.snapshot(s.now).lean;
+    s.event(DeviceEvent::Angle([75.0, 0.0, 0.0]));
+    let further = s.engine.snapshot(s.now).lean;
+    assert!(far > 1.25);
+    assert_eq!(far, further);
 }
 
 fn step(s: &Session) -> CalibrationStep {

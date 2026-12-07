@@ -21,20 +21,21 @@ pub const LABEL: &str = "puck";
 const POLL: Duration = Duration::from_millis(30);
 
 /// The window, in logical pixels: room for the expanded pill plus its shadow.
-const WIDTH: f64 = 240.0;
+const WIDTH: f64 = 280.0;
 const HEIGHT: f64 = 80.0;
-/// The disc's diameter. It sits `INSET` from the window's right edge, centred vertically.
+/// The puck's diameter, ring included. It sits `INSET` from the window's right edge, centred
+/// vertically.
 const DISC: f64 = 56.0;
 const INSET: f64 = 12.0;
 /// The disc's centre, relative to the window.
 const DISC_CENTRE: (f64, f64) = (WIDTH - INSET - DISC / 2.0, HEIGHT / 2.0);
 
 /// Is the point (logical pixels, relative to the window) over the visible shape: the disc, or
-/// while hovering the pill of width `pill` that grows out of it to the left?
-fn over_shape(x: f64, y: f64, hovering: bool, pill: f64) -> bool {
+/// while the label is out the pill of width `pill` that grows out of it to the left?
+fn over_shape(x: f64, y: f64, expanded: bool, pill: f64) -> bool {
     // A stadium: every point within r of the segment between the centres of its two round ends.
     let r = DISC / 2.0;
-    let width = if hovering { pill.max(DISC) } else { DISC };
+    let width = if expanded { pill.max(DISC) } else { DISC };
     let (right, cy) = DISC_CENTRE;
     let left = right - (width - DISC);
     let dx = x - x.clamp(left, right);
@@ -63,9 +64,10 @@ fn released(at_press: (i32, i32), at_release: (i32, i32), scale: f64) -> Release
 }
 
 pub struct Puck {
-    /// The width of the pill (logical pixels) while expanded, as the page reports it. Until the
-    /// label exists the pill is just the disc.
+    /// The width of the pill (logical pixels) while expanded, as the page reports it.
     pill_width: Mutex<f64>,
+    /// The Device just buzzed: the label is out without the pointer, and takes clicks.
+    buzzing: AtomicBool,
     /// The window's position when the button went down on the puck, while it's held.
     press: Mutex<Option<(i32, i32)>>,
     /// Whether the window is shown, as last applied.
@@ -79,6 +81,7 @@ impl Puck {
     pub fn new() -> Self {
         Self {
             pill_width: Mutex::new(DISC),
+            buzzing: AtomicBool::new(false),
             press: Mutex::new(None),
             shown: AtomicBool::new(false),
             previous_foreground: AtomicIsize::new(0),
@@ -143,6 +146,7 @@ fn on_screen(app: &AppHandle, at: (f64, f64)) -> bool {
 /// Follow the view state: shown unless Not connected or hidden from the tray.
 pub fn follow(app: &AppHandle, view: &ViewState) {
     let puck = app.state::<Puck>();
+    puck.buzzing.store(view.buzzing, Ordering::Relaxed);
     if puck.shown.swap(view.puck_visible, Ordering::Relaxed) == view.puck_visible {
         return;
     }
@@ -193,10 +197,11 @@ fn spawn_poll(app: AppHandle, window: WebviewWindow) {
                     }
                 }
             }
+            let expanded = hover || puck.buzzing.load(Ordering::Relaxed);
             let over = puck.shown.load(Ordering::Relaxed)
                 && match (window.cursor_position(), window.outer_position(), window.scale_factor()) {
                     (Ok(c), Ok(p), Ok(s)) => {
-                        over_shape((c.x - p.x as f64) / s, (c.y - p.y as f64) / s, hover, *puck.pill_width.lock().unwrap())
+                        over_shape((c.x - p.x as f64) / s, (c.y - p.y as f64) / s, expanded, *puck.pill_width.lock().unwrap())
                     }
                     _ => false,
                 };
@@ -321,22 +326,22 @@ mod tests {
 
     #[test]
     fn the_disc_takes_the_pointer_but_the_space_next_to_it_does_not() {
-        assert!(over_shape(200.0, 40.0, false, DISC));
+        assert!(over_shape(240.0, 40.0, false, DISC));
         // Just left of the disc, and in the corner of its bounding box.
-        assert!(!over_shape(170.0, 40.0, false, DISC));
-        assert!(!over_shape(174.0, 14.0, false, DISC));
+        assert!(!over_shape(210.0, 40.0, false, DISC));
+        assert!(!over_shape(214.0, 14.0, false, DISC));
     }
 
     #[test]
-    fn while_hovering_the_expanded_pill_takes_the_pointer() {
-        // A 180 px pill spans x 48..228, y 12..68, with round ends.
-        assert!(over_shape(100.0, 40.0, true, 180.0));
-        assert!(over_shape(100.0, 13.0, true, 180.0));
-        // Same spot before the pointer arrived: only the disc counts.
-        assert!(!over_shape(100.0, 40.0, false, 180.0));
+    fn while_expanded_the_pill_takes_the_pointer() {
+        // A 180 px pill spans x 88..268, y 12..68, with round ends.
+        assert!(over_shape(140.0, 40.0, true, 180.0));
+        assert!(over_shape(140.0, 13.0, true, 180.0));
+        // Same spot while the label is in: only the disc counts.
+        assert!(!over_shape(140.0, 40.0, false, 180.0));
         // Outside the round left end, though inside its bounding box.
-        assert!(!over_shape(50.0, 14.0, true, 180.0));
-        assert!(!over_shape(40.0, 40.0, true, 180.0));
+        assert!(!over_shape(90.0, 14.0, true, 180.0));
+        assert!(!over_shape(80.0, 40.0, true, 180.0));
     }
 
     #[test]

@@ -109,7 +109,7 @@ Decided in [What is the Connection lifecycle?](https://github.com/marcovandehaar
 
 - **Debounce:** a raw `bac3` Posture change must hold **3 s** before the shown Posture changes. Back-date the change to when the raw change began, for Statistics.
 - **Not worn** ([#7](https://github.com/marcovandehaar/desk-upright/issues/7)): angle [0] more than **35° past the threshold**, or below the **lower bound**, both from `bac2`. Then the Device is neither Upright nor Slouching. This needs `bac2` = `02`.
-- **Lean progress** for the ring: `clamp((angle0 − upright) / (threshold − upright), 0, 1)` from `bac2`. The ring follows the **raw** angle (instant); the disc colour follows the **debounced** Posture.
+- **Lean progress** for the ring: `clamp((angle0 − upright) / (threshold − upright), 0, 4/3)` from `bac2`: 1 at the threshold, where the ring's tick sits (¾ of the circle), and a third of the span again past it. The ring follows the **raw** angle (instant); the disc colour follows the **debounced** Posture.
 - **Buzz:** when `bac3` byte 0 becomes `2`, show "Buzzing" briefly, play the puck shake and count one buzz. The "Buzz in N s" countdown before it is computed as raw slouch start + delay, and only shown while Vibration is on.
 - **Calibration flow** (Q8, Q18, [#10](https://github.com/marcovandehaar/desk-upright/issues/10)):
   1. Calibrate (or Recalibrate) is pressed.
@@ -134,7 +134,7 @@ Variant A from [What do the Indicator and panel look like?](https://github.com/m
 - **Buzz:** a short shake, and the label shows.
 - **Visibility:** hidden while Not connected. Hideable from the tray ("Hide floating indicator"). Fullscreen apps may cover it.
 - **Rendering** ([#11](https://github.com/marcovandehaar/desk-upright/issues/11)):
-  - **Window:** a **fixed-size transparent window** (≈ 240 × 80, room for the expanded pill plus shadow): frameless, `shadow(false)`, always on top, `skip_taskbar`, unfocused.
+  - **Window:** a **fixed-size transparent window** (≈ 280 × 80, room for the expanded pill plus shadow): frameless, `shadow(false)`, always on top, `skip_taskbar`, unfocused.
   - **Shape and motion:** the circle, ring, shadow and slide-out are all CSS. **The window never resizes**, because resizing per frame shakes on Windows.
   - **Click-through:** outside the visible shape the window is click-through. Rust polls the global cursor (~30 ms), hit-tests the circle (or the pill while expanded), toggles `WS_EX_TRANSPARENT` through Win32, and emits hover in/out to the page. Showing (`SW_SHOWNOACTIVATE`) and click-through bypass tao, whose `show()` and style changes re-show the window with `SW_SHOW` and activate it. If the puck is activated anyway (its webview takes focus on a click while the flyout is in front), focus goes straight back to the previous window.
   - **Residual risk:** tauri #16341 (a long-lived transparent window turning black) wasn't seen in a 30-minute soak. If it appears, re-create the puck window on session unlock, on resume, or on a timer.

@@ -114,6 +114,58 @@ button {
   transition: transform 0.35s var(--ease);
 }
 
+/* A disc in the state colour with the figure on it: the flyout's badge and the puck's disc. */
+.state-disc {
+  position: relative;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--state);
+  color: #fff;
+  transition:
+    background-color var(--t-colour) var(--ease),
+    color var(--t-colour) var(--ease),
+    box-shadow var(--t-colour) var(--ease);
+}
+
+/* Not connected, Looking, connecting: a quiet hollow disc. */
+[data-mode="off"] .state-disc,
+[data-mode="looking"] .state-disc,
+[data-mode="pending"] .state-disc {
+  background: transparent;
+  color: var(--neutral);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--neutral) 45%, transparent);
+}
+
+/* Not calibrated: an outline, a grey figure. */
+[data-mode="notCalibrated"] .state-disc {
+  background: transparent;
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 2px var(--ink-3);
+}
+
+/* Not worn: neutral grey, figure grey. */
+[data-mode="notWorn"] .state-disc {
+  background: color-mix(in srgb, var(--neutral) 20%, transparent);
+  color: var(--neutral);
+}
+
+/* Connecting and Reconnecting: an arc turning around the hollow disc. */
+.state-disc .spinner {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--neutral);
+  opacity: 0;
+  transition: opacity 0.2s var(--ease);
+}
+[data-mode="pending"] .state-disc .spinner {
+  opacity: 1;
+  animation: spin 1s linear infinite;
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);

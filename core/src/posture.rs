@@ -40,7 +40,8 @@ pub struct Snapshot {
     pub mode: Mode,
     pub calibration: CalibrationStep,
     pub recalibrate_reminder: bool,
-    /// 0 at the upright angle, 1 at the Slouching threshold. Follows the raw angle.
+    /// 0 at the upright angle, 1 at the Slouching threshold, on up to [`LEAN_MAX`] past it.
+    /// Follows the raw angle.
     pub lean: f32,
     /// How far the figure's torso leans, in degrees from upright.
     pub tilt: f32,
@@ -65,6 +66,9 @@ pub struct Snapshot {
 pub const DEBOUNCE: Duration = Duration::from_secs(3);
 /// Not worn when the forward tilt is this far past the Slouching threshold.
 pub const NOT_WORN_MARGIN: f32 = 35.0;
+/// How far past the Slouching threshold lean progress goes, as a multiple of the upright-to-
+/// threshold span: a third of it again. Further forward than that reads the same.
+pub const LEAN_MAX: f32 = 4.0 / 3.0;
 pub const COUNTDOWN: Duration = Duration::from_secs(3);
 /// How long the Device may take to confirm a Calibration before we call it failed.
 pub const CALIBRATION_TIMEOUT: Duration = Duration::from_secs(5);
@@ -356,7 +360,7 @@ impl PostureEngine {
             (Some(a), Some(CalibrationState::Calibrated { upright, threshold, .. })) => {
                 let span = (threshold - upright).max(0.1);
                 Pose {
-                    lean: ((a[0] - upright) / span).clamp(0.0, 1.0),
+                    lean: ((a[0] - upright) / span).clamp(0.0, LEAN_MAX),
                     tilt: (a[0] - upright).clamp(-8.0, 40.0),
                     over: a[0] > threshold,
                 }

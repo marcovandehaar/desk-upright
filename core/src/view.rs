@@ -7,7 +7,7 @@ use chrono::{Datelike, NaiveDate};
 use serde::Serialize;
 
 use crate::connection::ConnState;
-use crate::posture::{CalibrationStep, Mode, Snapshot};
+use crate::posture::{CalibrationStep, Mode, Snapshot, LEAN_MAX};
 use crate::statistics::Statistics;
 use crate::store::Settings;
 
@@ -25,8 +25,10 @@ pub struct ViewState {
     pub puck_detail: String,
     pub puck_visible: bool,
     pub tray_tooltip: String,
-    /// 0..1 from upright to the Slouching threshold, on the raw angle.
-    pub lean: f32,
+    /// How much of the proximity ring is filled, 0..1 of the circle: lean progress on the raw angle.
+    pub ring_fill: f32,
+    /// Where on the ring (0..1 of the circle) the Slouching threshold's tick sits.
+    pub ring_mark: f32,
     /// Torso lean of the figure, degrees.
     pub tilt: f32,
     pub over_threshold: bool,
@@ -237,7 +239,8 @@ pub fn build(conn: &ConnState, snap: Option<&Snapshot>, stats: &Statistics, sett
         detail,
         puck_detail,
         puck_visible: settings.indicator_shown && !matches!(conn, ConnState::NotConnected { .. }),
-        lean: snap.map_or(0.0, |p| p.lean),
+        ring_fill: snap.map_or(0.0, |p| p.lean / LEAN_MAX),
+        ring_mark: 1.0 / LEAN_MAX,
         tilt: if matches!(mode, "upright" | "slouching" | "notCalibrated") { snap.map_or(0.0, |p| p.tilt) } else { 0.0 },
         over_threshold: snap.is_some_and(|p| p.over_threshold),
         show_ring: matches!(mode, "upright" | "slouching"),

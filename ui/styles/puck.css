@@ -1,11 +1,35 @@
-/* The puck (spec §7.1). The window is a fixed 240 × 80 transparent canvas that never resizes;
-   everything visible, shadow included, is drawn here. The disc sits 12 px from the window's right
-   edge, centred vertically; the pill grows out of it to the left. Rust hit-tests the same
-   geometry (src-tauri/src/puck.rs), so keep the two in step. */
+/* The puck (spec §7.1, §7.2). The window is a fixed 280 × 80 transparent canvas that never resizes;
+   everything visible, shadow included, is drawn here. The 56 px face (ring around a disc) sits
+   12 px from the window's right edge, centred vertically; the pill grows out of it to the left as
+   the label slides out. Rust hit-tests the same geometry (src-tauri/src/puck.rs), so keep the two
+   in step. */
 
 :root {
-  --disc: 56px;
+  --face: 56px;
   --inset: 12px;
+  --surface: #fff;
+  --edge: rgba(0, 0, 0, 0.06);
+  --lift: 0 3px 9px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.1);
+  /* Set from the page: the ring's fill and tick (0..1 of the circle), the label's width. */
+  --ring-fill: 0;
+  --ring-mark: 0;
+  --label-w: 0px;
+  --ring-colour: var(--upright);
+  --tick: var(--ink-3);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #2c2c2e;
+    --edge: rgba(255, 255, 255, 0.08);
+    --lift: 0 3px 9px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.3);
+    --tick: var(--ink-2);
+  }
+}
+
+/* Past the threshold, right now: the ring goes red before the debounced Posture does. */
+[data-over="true"] {
+  --ring-colour: var(--slouching);
 }
 
 html,
@@ -18,24 +42,149 @@ body {
   position: absolute;
   top: var(--inset);
   right: var(--inset);
-  height: var(--disc);
-  min-width: var(--disc);
-  border-radius: calc(var(--disc) / 2);
+  height: var(--face);
+  border-radius: calc(var(--face) / 2);
   display: flex;
   flex-direction: row-reverse;
   align-items: center;
-}
-
-.disc {
-  flex: none;
-  width: var(--disc);
-  height: var(--disc);
-  border-radius: 50%;
-  background: var(--state);
+  background: var(--surface);
   /* A soft lift plus a hairline edge, kept inside the 12 px margin so nothing clips. */
   box-shadow:
-    0 3px 9px rgba(0, 0, 0, 0.16),
-    0 1px 2px rgba(0, 0, 0, 0.1),
-    inset 0 0 0 0.5px rgba(0, 0, 0, 0.08);
-  transition: background-color var(--t-colour) var(--ease);
+    var(--lift),
+    inset 0 0 0 0.5px var(--edge);
+}
+
+/* ---------- The face: the proximity ring around the disc ---------- */
+
+.face {
+  position: relative;
+  flex: none;
+  width: var(--face);
+  height: var(--face);
+  display: grid;
+  place-items: center;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+[data-ring="true"] .ring {
+  opacity: 1;
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 3;
+}
+.ring .track {
+  stroke: var(--fill);
+}
+/* Fills clockwise from twelve o'clock. It follows a 10 Hz angle, so it eases just enough to
+   glide between readings; its colour changes at once. */
+.ring .arc {
+  stroke: var(--ring-colour);
+  stroke-linecap: round;
+  stroke-dasharray: calc(var(--ring-fill) * 100) 100;
+  transform: rotate(-90deg);
+  transform-origin: 28px 28px;
+  transition:
+    stroke-dasharray 0.18s var(--ease),
+    opacity 0.18s var(--ease);
+}
+/* A round cap would leave a dot on an empty ring. */
+[data-ring-empty="true"] .ring .arc {
+  opacity: 0;
+}
+.ring .mark {
+  stroke: var(--tick);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transform: rotate(calc(var(--ring-mark) * 360deg));
+  transform-origin: 28px 28px;
+}
+
+/* The state looks, shared with the flyout's badge, come from .state-disc (tokens.css). */
+.disc {
+  width: 44px;
+  height: 44px;
+}
+
+/* ---------- The label, sliding out to the left ---------- */
+
+/* The wrapper animates to the measured width of its text, so in and out take the same time and
+   the text never reflows while it moves. */
+.label {
+  width: 0;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  transition:
+    width 0.26s var(--ease),
+    opacity 0.18s var(--ease);
+}
+[data-expanded="true"] .label {
+  width: var(--label-w);
+  opacity: 1;
+  transition:
+    width 0.3s var(--spring),
+    opacity 0.22s var(--ease) 0.04s;
+}
+
+.label-text {
+  flex: none;
+  width: max-content;
+  max-width: 200px;
+  padding: 0 6px 0 18px;
+  display: grid;
+}
+.label-text b {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Short lines stay on one; the few longer ones wrap evenly onto a second. */
+.label-text span {
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--ink-2);
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* ---------- Buzz ---------- */
+
+.pill.shake {
+  animation: shake 0.5s linear 2;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: -2px 0;
+  }
+  40% {
+    translate: 2px 0;
+  }
+  60% {
+    translate: -1.5px 0;
+  }
+  80% {
+    translate: 1.5px 0;
+  }
 }

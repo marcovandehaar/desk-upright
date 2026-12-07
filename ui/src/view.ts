@@ -74,7 +74,10 @@ export interface ViewState {
   puckDetail: string;
   puckVisible: boolean;
   trayTooltip: string;
-  lean: number;
+  /** Proximity ring fill, 0..1 of the circle. */
+  ringFill: number;
+  /** Where the Slouching threshold's tick sits on the ring, 0..1 of the circle. */
+  ringMark: number;
   tilt: number;
   overThreshold: boolean;
   showRing: boolean;

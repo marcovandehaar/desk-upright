@@ -10,7 +10,7 @@ use desk_upright_core::view::ViewState;
 struct Print;
 impl Shell for Print {
     fn show(&self, v: &ViewState) {
-        println!("{:>8} | {:<22} | {:<40} | lean {:.2} batt {:?}", v.conn, v.title, v.detail, v.lean, v.battery);
+        println!("{:>8} | {:<22} | {:<40} | ring {:.2} batt {:?}", v.conn, v.title, v.detail, v.ring_fill, v.battery);
     }
     fn set_start_with_windows(&self, _on: bool) -> anyhow::Result<()> {
         Ok(())
