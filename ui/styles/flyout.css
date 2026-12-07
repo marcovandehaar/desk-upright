@@ -486,6 +486,243 @@
   opacity: 0;
 }
 
+/* ---------- Statistics (spec §9) ---------- */
+
+.statistics {
+  margin-top: 6px;
+}
+
+/* A quiet row, like a disclosure in a grouped list: the chevron turns as it opens. */
+.disclose {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(100% + 16px);
+  height: 36px;
+  margin: 0 -8px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.15s var(--ease);
+}
+.disclose:hover {
+  background: var(--fill);
+}
+.chevron {
+  color: var(--ink-3);
+  transition: transform var(--t-panel) var(--ease);
+}
+.chevron path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-stats-open="true"] .chevron {
+  transform: rotate(90deg);
+}
+
+/* Its height moves with the window (flyout.ts), so only its fade is a transition here. */
+.stats-wrap {
+  transition: opacity var(--t-panel) var(--ease);
+}
+[data-stats-open="true"] .stats-wrap {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* While Statistics open or close, the page lays out to the window's height, as it is right now:
+   they take the room the rest leaves. The window's shortfall (--clipped) is kept, as at rest. */
+[data-sizing="window"][data-stage="connected"] .flyout {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh + var(--clipped, 0px));
+}
+[data-sizing="window"][data-stage="connected"] .connected,
+[data-sizing="window"][data-stage="connected"] .statistics {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+[data-sizing="window"][data-stage="connected"] .head,
+[data-sizing="window"][data-stage="connected"] .connected > :not(.statistics),
+[data-sizing="window"][data-stage="connected"] .disclose {
+  flex: none;
+}
+[data-sizing="window"][data-stage="connected"] .stats-wrap {
+  display: block;
+  flex: 1 1 0;
+  min-height: 0;
+}
+[data-sizing="window"][data-stage="connected"] .stats-wrap > .clip {
+  height: 100%;
+}
+
+.stats {
+  padding: 8px 0 4px;
+}
+
+.lead {
+  font-size: 15px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.lead b {
+  font-weight: 600;
+}
+
+/* Today's share: one capsule, Upright then Slouching. */
+.ratio {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  margin-top: 10px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--fill);
+}
+[data-today-split="false"] .ratio {
+  gap: 0;
+}
+/* Live updates glide, like the battery level. */
+.ratio i {
+  display: block;
+  min-width: 0;
+  transition: flex-grow 0.4s var(--ease);
+}
+.ratio .u {
+  flex: var(--today-upright, 0) 1 0;
+  background: var(--upright);
+}
+.ratio .s {
+  flex: var(--today-slouch, 0) 1 0;
+  background: var(--slouching);
+}
+
+.legend {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.key {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.key.u {
+  background: var(--upright);
+}
+.key.s {
+  background: var(--slouching);
+}
+
+.buzzes {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* Nothing yet today: one calm line instead of a 0% and an empty bar. */
+.empty-day {
+  display: none;
+  font-size: 13px;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+[data-stats-empty="true"] .today {
+  display: none;
+}
+[data-stats-empty="true"] .empty-day {
+  display: block;
+}
+
+/* The last 7 days, oldest first: a stacked bar per day, Upright below Slouching. */
+.week {
+  /* Read by flyout.ts too, to tell which bars are tall enough to show their split. */
+  --chart-height: 64px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-top: 16px;
+  padding: 0;
+  list-style: none;
+}
+.week li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.week li[data-today="true"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.col {
+  display: flex;
+  align-items: flex-end;
+  height: var(--chart-height);
+}
+.bar {
+  display: flex;
+  flex-direction: column;
+  width: 10px;
+  /* A recorded day never shrinks out of sight. */
+  height: max(4px, calc(var(--height, 0) * 100%));
+  border-radius: 5px;
+  overflow: hidden;
+  transform-origin: bottom;
+  transition: height 0.4s var(--ease);
+}
+.week li[data-split="true"] .bar {
+  gap: 2px;
+}
+.bar i {
+  display: block;
+  min-height: 0;
+  transition: flex-grow 0.4s var(--ease);
+}
+.bar .u {
+  flex: var(--upright-share, 0) 1 0;
+  background: var(--upright);
+}
+.bar .s {
+  flex: var(--slouch-share, 0) 1 0;
+  background: var(--slouching);
+}
+/* Nothing recorded: a short stub, so the day still has its place. */
+.week li[data-empty="true"] .bar {
+  height: 4px;
+  background: var(--fill);
+}
+.week li[data-empty="true"] .bar i {
+  display: none;
+}
+
+/* Opening: the bars rise into place, one after another. */
+.week.rising .bar {
+  animation: rise 0.5s var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 20ms);
+}
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
 /* ---------- Footer ---------- */
 
 .foot {

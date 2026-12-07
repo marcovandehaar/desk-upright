@@ -5,8 +5,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
-import { bindText, figure, setData, setVar, suppressContextMenu } from "./dom";
-import { onView, send, type Candidate, type ViewState } from "./view";
+import { bindText, figure, setAttr, setData, setText, setVar, suppressContextMenu } from "./dom";
+import { onView, send, type Candidate, type StatsView, type ViewState } from "./view";
 
 const panel = document.querySelector<HTMLElement>(".flyout")!;
 const battery = document.querySelector<HTMLElement>(".battery")!;
@@ -20,10 +20,18 @@ const notConnected = document.querySelector<HTMLElement>(".not-connected")!;
 const connected = document.querySelector<HTMLElement>(".connected")!;
 const connAction = document.querySelector<HTMLButtonElement>(".conn-action")!;
 const picker = document.querySelector<HTMLUListElement>(".picker")!;
+const disclose = document.querySelector<HTMLButtonElement>(".disclose")!;
+const statsWrap = document.querySelector<HTMLElement>(".stats-wrap")!;
+const stats = statsWrap.querySelector<HTMLElement>(".stats")!;
+const week = document.querySelector<HTMLOListElement>(".week")!;
 document.getElementById("badge")!.insertAdjacentHTML("afterbegin", figure(24));
 
 /** The last view, for the controls' click handlers. */
 let view: ViewState | null = null;
+
+/** Whether Statistics are open. Only this window cares: collapsed at start, then as the user left
+ *  it, for as long as the app runs. */
+let statsOpen = false;
 
 /** Which segment holds the delay; -1 when the Device holds a value that isn't one of the four. */
 function delayIndex(delay: number | null): number {
@@ -92,7 +100,72 @@ function render(v: ViewState): void {
     b.tabIndex = i === Math.max(chosen, 0) ? 0 : -1;
   }
 
+  renderStats(v.stats);
+
   bindText("indicatorAction", v.settings.indicatorShown ? "Hide floating indicator" : "Show floating indicator");
+}
+
+/** Today's share and the week's bars. They update live, even while closed, so opening shows the
+ *  latest numbers at once. */
+function renderStats(s: StatsView): void {
+  // The first posture of the day swaps the empty-day line for the taller summary: while open, the
+  // window follows that as smoothly as it follows opening.
+  const { statsEmpty: wasEmpty, stage } = document.documentElement.dataset;
+  if (statsOpen && stage === "connected" && wasEmpty !== undefined && wasEmpty !== String(s.empty)) {
+    resizeForStats(() => setData("statsEmpty", s.empty));
+  } else {
+    setData("statsEmpty", s.empty);
+  }
+  bindText("uprightPct", `${s.uprightPct}%`);
+  bindText("uprightTime", s.upright);
+  bindText("slouchTime", s.slouch);
+  bindText("buzzes", s.buzzes);
+  setVar("--today-upright", s.uprightShare.toFixed(4));
+  setVar("--today-slouch", s.slouchShare.toFixed(4));
+  setData("todaySplit", s.uprightShare > 0 && s.slouchShare > 0);
+
+  if (week.children.length !== s.week.length) {
+    week.replaceChildren(
+      ...s.week.map((_, i) => {
+        const day = document.createElement("li");
+        day.style.setProperty("--i", String(i));
+        day.innerHTML = '<span class="col" role="img"><span class="bar"><i class="s"></i><i class="u"></i></span></span><span class="day" aria-hidden="true"></span>';
+        return day;
+      }),
+    );
+  }
+  const chart = chartHeight();
+  for (const [i, d] of s.week.entries()) {
+    const day = week.children[i] as HTMLElement;
+    setData("empty", d.empty, day);
+    setData("today", d.today, day);
+    setVar("--height", d.height.toFixed(4), day);
+    setVar("--upright-share", d.uprightShare.toFixed(4), day);
+    setVar("--slouch-share", d.slouchShare.toFixed(4), day);
+    // The gap between the parts only where both are tall enough to read as parts (3 px).
+    setData("split", Math.min(d.uprightShare, d.slouchShare) * d.height * chart >= 3, day);
+    setAttr(day.firstElementChild!, "aria-label", d.summary);
+    setText(day.lastElementChild!, d.letter);
+  }
+}
+
+/** The week chart's height in CSS pixels, as flyout.css sets it. */
+let chart = 0;
+function chartHeight(): number {
+  chart ||= parseFloat(getComputedStyle(week).getPropertyValue("--chart-height"));
+  return chart;
+}
+
+function setStatsOpen(open: boolean): void {
+  resizeForStats(() => {
+    statsOpen = open;
+    setData("statsOpen", open);
+    disclose.setAttribute("aria-expanded", String(open));
+    // Closed, it is out of reach for keyboard and screen reader too, not just out of sight.
+    statsWrap.inert = !open;
+    // Opening, the bars rise into place.
+    if (open && !reducedMotion.matches) replay(week, "rising");
+  });
 }
 
 /** Which layout shows: the Connected flyout once it has readings, else the state's one action. */
@@ -164,6 +237,9 @@ document.addEventListener("click", (e) => {
     case "disconnect":
       void send({ kind: "disconnect" });
       break;
+    case "statistics":
+      setStatsOpen(!statsOpen);
+      break;
     case "connAction":
       // The action's name is the intent it sends: connect, stopLooking or cancel.
       if (view.action !== "none") void send({ kind: view.action });
@@ -193,11 +269,88 @@ function reportHeight(force = false): void {
   reported = height;
   void invoke("set_flyout_height", { height });
 }
-new ResizeObserver(() => reportHeight()).observe(panel);
+new ResizeObserver(() => {
+  if (!resizing) reportHeight();
+}).observe(panel);
+
+// Statistics open and close by the window, not by the content. Content that animates its own
+// height runs a frame ahead of the window, which only follows over IPC, so the footer would be cut
+// off all the way open. Instead the window's height is tweened here, and meanwhile the page lays
+// out to the window it actually has (data-sizing="window"): the Statistics take whatever room the
+// rest leaves, so header and footer stay whole and in place on every frame.
+const RESIZE_MS = 300;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let resizing: number | null = null;
+let ease: ((t: number) => number) | null = null;
+
+/** Apply `change` to the Statistics and tween the window to the height it leaves them needing. */
+function resizeForStats(change: () => void): void {
+  if (resizing === null) {
+    // The window's client area falls short of the height it is given (by its invisible frame);
+    // laid out to the window, the page keeps that same shortfall so nothing shifts at either end.
+    setVar("--clipped", `${Math.max(0, reported - innerHeight)}px`);
+  } else {
+    // Reversed midway: carry on from where the window is now.
+    cancelAnimationFrame(resizing);
+  }
+  const from = panel.getBoundingClientRect().height;
+  // From here the page follows the window, so the change can't push anything out of it.
+  setData("sizing", "window");
+  change();
+  const rest = panel.getBoundingClientRect().height - statsWrap.getBoundingClientRect().height;
+  // Rounded up, as the page reports its height, so the hand-back at the end moves nothing.
+  const target = Math.ceil(rest + (statsOpen ? stats.offsetHeight : 0));
+  const finish = (): void => {
+    stopResizing();
+    reportHeight(true);
+  };
+  if (reducedMotion.matches || Math.abs(target - from) < 1) {
+    finish();
+    return;
+  }
+  ease ??= cssEase();
+  const curve = ease;
+  const start = performance.now();
+  const step = (now: number): void => {
+    const t = Math.min(1, (now - start) / RESIZE_MS);
+    const height = from + (target - from) * curve(t);
+    reported = Math.ceil(height);
+    void invoke("set_flyout_height", { height });
+    if (t < 1) resizing = requestAnimationFrame(step);
+    else finish();
+  };
+  resizing = requestAnimationFrame(step);
+}
+
+/** End a tween where it is and hand the height back to the content. */
+function stopResizing(): void {
+  if (resizing !== null) cancelAnimationFrame(resizing);
+  resizing = null;
+  setData("sizing", "content");
+}
+
+/** The panels' easing (`--ease` in tokens.css), so the window moves on the same curve as the CSS. */
+function cssEase(): (t: number) => number {
+  const css = getComputedStyle(document.documentElement).getPropertyValue("--ease");
+  const [x1, y1, x2, y2] = (css.match(/-?[\d.]+/g) ?? ["0", "0", "1", "1"]).map(Number);
+  const at = (a: number, b: number, s: number): number => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
+  return (t) => {
+    // Find the curve parameter whose x is t (bisection: x rises monotonically), then its y.
+    let lo = 0;
+    let hi = 1;
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      if (at(x1, x2, mid) < t) lo = mid;
+      else hi = mid;
+    }
+    return at(y1, y2, (lo + hi) / 2);
+  };
+}
 
 // Replay the opening rise each time the flyout is shown, and re-measure: layout may have been
 // throttled while the window was hidden.
 void listen("flyout-shown", () => {
+  stopResizing();
   reportHeight(true);
   replay(panel, "entering");
 });

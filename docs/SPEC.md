@@ -196,8 +196,8 @@ Decided in [What do Statistics count, keep, and show?](https://github.com/marcov
 - **Shown on request**, in the flyout disclosure:
   - "You sat upright **N%** of the time today."
   - An upright/slouch ratio bar with times.
-  - "Buzzed N times".
-  - 7-day stacked bars, with today updating live.
+  - "Buzzed once" / "Buzzed N times" / "No buzzes".
+  - 7-day stacked bars, with today updating live. They are scaled to an 8-hour day, or to the week's busiest day if that was longer.
   - On an empty day: "No posture recorded yet today. Wear your GO 2 while connected to start."
 
 ## 10. Settings and files

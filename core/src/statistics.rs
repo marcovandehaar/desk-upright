@@ -17,6 +17,19 @@ impl DayRecord {
     pub fn empty(date: NaiveDate) -> Self {
         Self { date, upright_s: 0.0, slouch_s: 0.0, buzzes: 0 }
     }
+
+    /// The day's counted time, Upright and Slouching together.
+    pub fn total_s(&self) -> f64 {
+        self.upright_s + self.slouch_s
+    }
+
+    /// How the counted time splits into Upright and Slouching, as fractions; none for an empty day.
+    pub fn shares(&self) -> (f64, f64) {
+        match self.total_s() {
+            t if t > 0.0 => (self.upright_s / t, self.slouch_s / t),
+            _ => (0.0, 0.0),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

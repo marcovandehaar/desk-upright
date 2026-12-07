@@ -38,9 +38,15 @@ export interface CalibrationView {
 
 export interface WeekDay {
   letter: string;
-  label: string;
-  uprightS: number;
-  slouchS: number;
+  /** The bar in words, for screen readers. */
+  summary: string;
+  /** The bar's height, as a fraction of the chart's. */
+  height: number;
+  /** How the bar splits into Upright (below) and Slouching (above), as fractions of it. */
+  uprightShare: number;
+  slouchShare: number;
+  /** Nothing recorded that day. */
+  empty: boolean;
   today: boolean;
 }
 
@@ -49,8 +55,9 @@ export interface StatsView {
   uprightPct: number;
   upright: string;
   slouch: string;
-  uprightS: number;
-  slouchS: number;
+  /** The ratio bar: today's time split into Upright and Slouching, as fractions. */
+  uprightShare: number;
+  slouchShare: number;
   buzzes: string;
   week: WeekDay[];
 }

@@ -3,13 +3,21 @@
 
 const root = document.documentElement;
 
-export function setData(key: string, value: string | boolean | number): void {
+export function setData(key: string, value: string | boolean | number, el: HTMLElement = root): void {
   const v = String(value);
-  if (root.dataset[key] !== v) root.dataset[key] = v;
+  if (el.dataset[key] !== v) el.dataset[key] = v;
 }
 
-export function setVar(name: string, value: string): void {
-  if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value);
+export function setVar(name: string, value: string, el: HTMLElement = root): void {
+  if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
+}
+
+export function setAttr(el: Element, name: string, value: string): void {
+  if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+}
+
+export function setText(el: Element, text: string): void {
+  if (el.textContent !== text) el.textContent = text;
 }
 
 const bound = new Map<string, string>();

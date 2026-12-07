@@ -68,6 +68,31 @@
           </div>
         </section>
 
+        <!-- Statistics, on request (spec §9): collapsed until asked for. -->
+        <section class="statistics">
+          <button class="disclose" data-action="statistics" aria-expanded="false" aria-controls="stats">
+            <span>Statistics</span>
+            <svg class="chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5" /></svg>
+          </button>
+          <div class="collapsible stats-wrap" id="stats" inert>
+            <div class="clip">
+              <div class="stats">
+                <div class="today">
+                  <p class="lead">You sat upright <b data-bind="uprightPct"></b> of the time today.</p>
+                  <div class="ratio" aria-hidden="true"><i class="u"></i><i class="s"></i></div>
+                  <div class="legend">
+                    <span><i class="key u" aria-hidden="true"></i>Upright <b data-bind="uprightTime"></b></span>
+                    <span><i class="key s" aria-hidden="true"></i>Slouching <b data-bind="slouchTime"></b></span>
+                  </div>
+                  <p class="buzzes" data-bind="buzzes"></p>
+                </div>
+                <p class="empty-day">No posture recorded yet today. Wear your GO&nbsp;2 while connected to start.</p>
+                <ol class="week" aria-label="Last 7 days"></ol>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <footer class="foot">
           <button class="quiet" data-action="indicator" data-bind="indicatorAction"></button>
           <button class="danger" data-action="disconnect">Disconnect</button>

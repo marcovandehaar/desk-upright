@@ -8,9 +8,9 @@ use desk_upright_core::clock::Clock;
 use desk_upright_core::connection::ConnState;
 use desk_upright_core::device::{Advert, Battery, CalibrationState, DeviceEvent, DeviceId, RawPosture};
 use desk_upright_core::posture::PostureEngine;
-use desk_upright_core::statistics::Statistics;
+use desk_upright_core::statistics::{DayRecord, Statistics};
 use desk_upright_core::store::Settings;
-use desk_upright_core::view::{self, ViewState};
+use desk_upright_core::view::{self, StatsView, ViewState};
 
 fn at(h: u32, m: u32, s: u32) -> NaiveDateTime {
     NaiveDate::from_ymd_opt(2026, 12, 4).unwrap().and_hms_opt(h, m, s).unwrap()
@@ -153,4 +153,123 @@ fn first_connect_shows_searching_then_not_found_without_the_puck() {
     assert_eq!(v.title, "Not found");
     assert_eq!(v.detail, "Your Upright GO 2 may be connected to the phone app. Close the app and try again.");
     assert!(!v.puck_visible);
+}
+
+// ---- Statistics (spec §9) ----
+
+/// A day's record: `(days before 4 Dec 2026, upright minutes, slouching minutes, buzzes)`.
+fn days_on_record(days: &[(u64, f64, f64, u32)]) -> Statistics {
+    let today = at(10, 0, 0).date();
+    Statistics::from_records(
+        days.iter()
+            .map(|&(back, up, sl, buzzes)| DayRecord {
+                date: today - chrono::Days::new(back),
+                upright_s: up * 60.0,
+                slouch_s: sl * 60.0,
+                buzzes,
+            })
+            .collect(),
+    )
+}
+
+fn stats_of(stats: &Statistics) -> StatsView {
+    view::build(&ConnState::Connected(DeviceId("GO2".into())), None, stats, &Settings::default(), at(10, 0, 0).date()).stats
+}
+
+#[test]
+fn statistics_sum_up_today() {
+    let s = stats_of(&days_on_record(&[(0, 185.0, 40.0, 3), (1, 300.0, 10.0, 9)]));
+    assert!(!s.empty);
+    assert_eq!(s.upright_pct, 82);
+    assert_eq!((s.upright.as_str(), s.slouch.as_str()), ("3 h 5 min", "40 min"));
+    assert_eq!(s.buzzes, "Buzzed 3 times");
+    // The ratio bar: 185 of the 225 minutes upright.
+    assert_eq!((s.upright_share, s.slouch_share), (37.0 / 45.0, 8.0 / 45.0));
+
+    assert_eq!(stats_of(&days_on_record(&[(0, 30.0, 5.0, 1)])).buzzes, "Buzzed once");
+    assert_eq!(stats_of(&days_on_record(&[(0, 30.0, 5.0, 0)])).buzzes, "No buzzes");
+}
+
+#[test]
+fn a_day_with_nothing_recorded_is_empty() {
+    // Yesterday doesn't count for today.
+    let s = stats_of(&days_on_record(&[(1, 300.0, 10.0, 9)]));
+    assert!(s.empty);
+    assert_eq!(s.buzzes, "No buzzes");
+    assert_eq!((s.upright_share, s.slouch_share), (0.0, 0.0));
+}
+
+#[test]
+fn the_percentage_never_rounds_away_a_posture_that_happened() {
+    // 99.8% upright still had a slouch in it; 0.2% upright still had some upright.
+    assert_eq!(stats_of(&days_on_record(&[(0, 499.0, 1.0, 0)])).upright_pct, 99);
+    assert_eq!(stats_of(&days_on_record(&[(0, 1.0, 499.0, 0)])).upright_pct, 1);
+    assert_eq!(stats_of(&days_on_record(&[(0, 60.0, 0.0, 0)])).upright_pct, 100);
+    assert_eq!(stats_of(&days_on_record(&[(0, 0.0, 60.0, 0)])).upright_pct, 0);
+}
+
+#[test]
+fn the_week_runs_oldest_first_up_to_today() {
+    // 4 Dec 2026 is a Friday.
+    let s = stats_of(&days_on_record(&[]));
+    let days: Vec<_> = s.week.iter().map(|d| (d.letter, d.today)).collect();
+    assert_eq!(
+        days,
+        vec![("S", false), ("S", false), ("M", false), ("T", false), ("W", false), ("T", false), ("F", true)]
+    );
+}
+
+#[test]
+fn week_bars_are_scaled_to_a_working_day() {
+    // Friday: nothing. Thursday: half a working day, a quarter of it slouching. Wednesday: all of it,
+    // a sixth slouching.
+    let s = stats_of(&days_on_record(&[(1, 180.0, 60.0, 0), (2, 400.0, 80.0, 0)]));
+    let bar = |i: usize| (s.week[i].height, s.week[i].upright_share, s.week[i].slouch_share);
+    assert_eq!(bar(6), (0.0, 0.0, 0.0));
+    assert!(s.week[6].empty && !s.week[5].empty && !s.week[4].empty);
+    assert_eq!(bar(5), (0.5, 0.75, 0.25));
+    assert_eq!(bar(4), (1.0, 5.0 / 6.0, 1.0 / 6.0));
+}
+
+#[test]
+fn a_day_longer_than_a_working_day_sets_the_scale() {
+    // Monday: 10 hours fills the chart, and the other days shrink to match.
+    let s = stats_of(&days_on_record(&[(4, 540.0, 60.0, 0), (1, 240.0, 60.0, 0)]));
+    let bar = |i: usize| (s.week[i].height, s.week[i].upright_share, s.week[i].slouch_share);
+    assert_eq!(bar(2), (1.0, 0.9, 0.1));
+    assert_eq!(bar(5), (0.5, 0.8, 0.2));
+}
+
+#[test]
+fn each_week_bar_says_what_it_shows() {
+    let s = stats_of(&days_on_record(&[(0, 185.0, 40.0, 3), (1, 60.0, 0.0, 0)]));
+    assert_eq!(s.week[6].summary, "Today: upright 3 h 5 min, slouching 40 min");
+    assert_eq!(s.week[5].summary, "Thursday: upright 1 h, slouching 0 min");
+    assert_eq!(s.week[4].summary, "Wednesday: nothing recorded");
+}
+
+#[test]
+fn today_follows_sitting_and_slouching_as_it_happens() {
+    let mut s = Connected::new();
+    let stats = |s: &Connected| {
+        view::build(&ConnState::Connected(DeviceId("GO2".into())), None, s.engine.statistics(), &Settings::default(), s.now.local.date()).stats
+    };
+    s.wait(595.0);
+    assert_eq!((stats(&s).upright_pct, stats(&s).upright.as_str()), (100, "10 min"));
+
+    s.event(DeviceEvent::Posture(RawPosture::Slouching));
+    s.wait(300.0);
+    let now = stats(&s);
+    assert_eq!((now.upright_pct, now.slouch.as_str()), (67, "5 min"));
+    // 15 minutes of an 8-hour chart, two thirds of it upright.
+    let today = &now.week[6];
+    assert_eq!((today.height, today.upright_share, today.slouch_share), (1.0 / 32.0, 2.0 / 3.0, 1.0 / 3.0));
+}
+
+#[test]
+fn a_posture_held_under_a_minute_is_not_zero_minutes() {
+    // 30 s upright, none slouching.
+    let s = stats_of(&days_on_record(&[(0, 0.5, 0.0, 0)]));
+    assert_eq!((s.upright.as_str(), s.slouch.as_str()), ("<1 min", "0 min"));
+    assert_eq!(s.week[6].summary, "Today: upright <1 min, slouching 0 min");
 }

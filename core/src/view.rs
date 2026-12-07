@@ -8,7 +8,7 @@ use serde::Serialize;
 
 use crate::connection::ConnState;
 use crate::posture::{CalibrationStep, Mode, Snapshot, LEAN_MAX};
-use crate::statistics::Statistics;
+use crate::statistics::{DayRecord, Statistics};
 use crate::store::Settings;
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -73,8 +73,9 @@ pub struct StatsView {
     pub upright_pct: u8,
     pub upright: String,
     pub slouch: String,
-    pub upright_s: f64,
-    pub slouch_s: f64,
+    /// The ratio bar: today's time split into Upright and Slouching, as fractions.
+    pub upright_share: f64,
+    pub slouch_share: f64,
     pub buzzes: String,
     pub week: Vec<WeekDay>,
 }
@@ -83,11 +84,21 @@ pub struct StatsView {
 #[serde(rename_all = "camelCase")]
 pub struct WeekDay {
     pub letter: &'static str,
-    pub label: String,
-    pub upright_s: f64,
-    pub slouch_s: f64,
+    /// The bar in words, for screen readers: "Today: upright 3 h 5 min, slouching 40 min".
+    pub summary: String,
+    /// The bar's height, as a fraction of the chart's (see `CHART_SPAN`).
+    pub height: f64,
+    /// How the bar splits into Upright (below) and Slouching (above), as fractions of it.
+    pub upright_share: f64,
+    pub slouch_share: f64,
+    /// Nothing recorded that day: the chart shows a stub instead of a bar.
+    pub empty: bool,
     pub today: bool,
 }
+
+/// The week chart's full height: a working day, or the week's busiest day if that was longer, so
+/// a bar never runs off the chart and a short day looks short.
+const CHART_SPAN: f64 = 8.0 * 3600.0;
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -319,33 +330,60 @@ fn calibration_view(snap: Option<&Snapshot>) -> CalibrationView {
 
 fn stats_view(stats: &Statistics, today: NaiveDate) -> StatsView {
     let day = stats.day(today);
-    let total = day.upright_s + day.slouch_s;
-    let pct = if total > 0.0 { (day.upright_s / total * 100.0).round() as u8 } else { 0 };
+    let (upright_share, slouch_share) = day.shares();
+    // Rounded, but never to 100% when there was slouching, nor to 0% when there was upright time.
+    let (least, most) = (u8::from(day.upright_s > 0.0), 100 - u8::from(day.slouch_s > 0.0));
+    let pct = ((upright_share * 100.0).round() as u8).clamp(least, most);
     let buzzes = match day.buzzes {
         0 => "No buzzes".to_string(),
         1 => "Buzzed once".to_string(),
         n => format!("Buzzed {n} times"),
     };
     const LETTERS: [&str; 7] = ["M", "T", "W", "T", "F", "S", "S"];
-    let week = stats
-        .week(today)
+    let days = stats.week(today);
+    let span = days.iter().map(DayRecord::total_s).fold(CHART_SPAN, f64::max);
+    let week = days
         .into_iter()
-        .map(|r| WeekDay {
-            letter: LETTERS[r.date.weekday().num_days_from_monday() as usize],
-            label: r.date.format("%A").to_string(),
-            upright_s: r.upright_s,
-            slouch_s: r.slouch_s,
-            today: r.date == today,
+        .map(|r| {
+            let (upright_share, slouch_share) = r.shares();
+            let name = if r.date == today { "Today".to_string() } else { r.date.format("%A").to_string() };
+            WeekDay {
+                letter: LETTERS[r.date.weekday().num_days_from_monday() as usize],
+                summary: if recorded(&r) {
+                    format!("{name}: upright {}, slouching {}", time_held(r.upright_s), time_held(r.slouch_s))
+                } else {
+                    format!("{name}: nothing recorded")
+                },
+                height: r.total_s() / span,
+                upright_share,
+                slouch_share,
+                empty: !recorded(&r),
+                today: r.date == today,
+            }
         })
         .collect();
     StatsView {
-        empty: total < 1.0,
+        empty: !recorded(&day),
         upright_pct: pct,
-        upright: duration_words(Duration::from_secs_f64(day.upright_s)),
-        slouch: duration_words(Duration::from_secs_f64(day.slouch_s)),
-        upright_s: day.upright_s,
-        slouch_s: day.slouch_s,
+        upright: time_held(day.upright_s),
+        slouch: time_held(day.slouch_s),
+        upright_share,
+        slouch_share,
         buzzes,
         week,
+    }
+}
+
+/// Less than a second on a day is nothing recorded.
+fn recorded(day: &DayRecord) -> bool {
+    day.total_s() >= 1.0
+}
+
+/// A day's time in a posture: "3 h 5 min", "<1 min" for some but under a minute, "0 min" for none.
+fn time_held(secs: f64) -> String {
+    if (1.0..60.0).contains(&secs) {
+        "<1 min".into()
+    } else {
+        duration_words(Duration::from_secs_f64(secs))
     }
 }
